@@ -15,24 +15,24 @@
       background: radial-gradient(circle at top left, #172554 0%, var(--bg) 50%);
       color: var(--text); min-height: 100vh; line-height: 1.6;
     }
-    .wrap { max-width: 1040px; margin: 0 auto; padding: 48px 20px 80px; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 48px 20px 80px; }
     .pill {
       display: inline-block; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
       letter-spacing: 0.05em; text-transform: uppercase;
       background: rgba(56,189,248,0.14); color: var(--accent); border: 1px solid rgba(56,189,248,0.3);
     }
     h1 { font-size: 2.3rem; margin: 14px 0 10px; letter-spacing: -0.02em; }
-    .lead { color: var(--muted); max-width: 720px; font-size: 1.02rem; margin-bottom: 24px; }
+    .lead { color: var(--muted); max-width: 740px; font-size: 1.02rem; margin-bottom: 24px; }
     .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 42px; }
     .btn {
       display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 9px;
-      font-weight: 600; font-size: 0.92rem; text-decoration: none; color: var(--text);
+      font-weight: 600; font-size: 0.9rem; text-decoration: none; color: var(--text);
       border: 1px solid var(--border); background: var(--surface);
     }
     .btn:hover { border-color: var(--accent); }
     .btn-primary { background: linear-gradient(135deg, #0284c7, #4f46e5); border-color: transparent; }
     h2 { font-size: 1.35rem; margin-bottom: 18px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 18px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
     .card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px;
       display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
@@ -54,18 +54,19 @@
     <span class="pill">Oasis Infobyte (OIBSIP) · Data Analytics Internship</span>
     <h1>Inzamam's Data Analytics Portfolio</h1>
     <p class="lead">
-      End-to-end data analytics projects combining reproducible Python notebooks (<code>pandas</code>, <code>matplotlib</code>, <code>seaborn</code>) with live interactive dashboards for clear visual storytelling.
+      End-to-end data analytics projects combining reproducible Python notebooks (<code>pandas</code>, <code>numpy</code>, <code>matplotlib</code>, <code>seaborn</code>) with live interactive dashboards for clear visual storytelling.
     </p>
     <div class="hero-actions">
-      <a class="btn btn-primary" href="Inzamam_Task1/index.html">Launch Task 1 Live Dashboard →</a>
+      <a class="btn btn-primary" href="Inzamam_Level1_Task1/index.html">Launch Level 1 · Task 1 →</a>
+      <a class="btn btn-primary" href="Inzamam_Level1_Task3/index.html">Launch Level 1 · Task 3 →</a>
       <a class="btn" href="https://github.com/Inzamam18/OIBSIP" target="_blank" rel="noopener">View GitHub Repository</a>
     </div>
 
-    <h2>Internship Tasks</h2>
+    <h2>Level 1 · Completed & Upcoming Tasks</h2>
     <div class="grid">
       <article class="card">
         <div>
-          <div class="tag">Completed · Task 1</div>
+          <div class="tag">Completed · Level 1 · Task 1</div>
           <h3>EDA on Retail Sales Data</h3>
           <p>
             Exploratory Data Analysis across 99,457 transactions (2021–2023) uncovering the Volume vs. Revenue paradox, seasonal trends, demographics, correlation drivers, and business recommendations.
@@ -77,17 +78,37 @@
           </div>
         </div>
         <div class="card-links">
-          <a class="btn btn-primary" href="Inzamam_Task1/index.html">Live Interactive Demo</a>
-          <a class="btn" href="https://github.com/Inzamam18/OIBSIP/blob/main/Inzamam_Task1/Inzamam_Task1.ipynb" target="_blank" rel="noopener">Notebook</a>
-          <a class="btn" href="https://github.com/Inzamam18/OIBSIP/tree/main/Inzamam_Task1" target="_blank" rel="noopener">Docs</a>
+          <a class="btn btn-primary" href="Inzamam_Level1_Task1/index.html">Live Interactive Demo</a>
+          <a class="btn" href="https://github.com/Inzamam18/OIBSIP/blob/main/Inzamam_Level1_Task1/Inzamam_Level1_Task1.ipynb" target="_blank" rel="noopener">Notebook</a>
+          <a class="btn" href="https://github.com/Inzamam18/OIBSIP/tree/main/Inzamam_Level1_Task1" target="_blank" rel="noopener">Docs</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="tag">Completed · Level 1 · Task 3</div>
+          <h3>Cleaning Data (Global Layoffs)</h3>
+          <p>
+            Systematic data cleaning pipeline taking 2,361 messy rows (1,745 nulls, 5 duplicates, formatting defects, IQR outliers, string dates) to 1,994 analysis-ready rows with 0 nulls and 100% dtype accuracy.
+          </p>
+          <div class="stats">
+            <span class="chip">1,745 → 0 Nulls</span>
+            <span class="chip">5 → 0 Duplicates</span>
+            <span class="chip">Before vs. After UI</span>
+          </div>
+        </div>
+        <div class="card-links">
+          <a class="btn btn-primary" href="Inzamam_Level1_Task3/index.html">Live Interactive Demo</a>
+          <a class="btn" href="https://github.com/Inzamam18/OIBSIP/blob/main/Inzamam_Level1_Task3/Inzamam_Level1_Task3.ipynb" target="_blank" rel="noopener">Notebook</a>
+          <a class="btn" href="https://github.com/Inzamam18/OIBSIP/tree/main/Inzamam_Level1_Task3" target="_blank" rel="noopener">Docs</a>
         </div>
       </article>
 
       <article class="card upcoming">
         <div>
-          <div class="tag" style="color: var(--muted);">Upcoming · Task 2</div>
+          <div class="tag" style="color: var(--muted);">Upcoming · Next Task</div>
           <h3>Next Internship Task</h3>
-          <p>Slot reserved for upcoming OIBSIP Data Analytics task following the <code>Inzamam_Task2</code> convention.</p>
+          <p>Slot reserved for upcoming OIBSIP Data Analytics task following the <code>Inzamam_Level&lt;L&gt;_Task&lt;N&gt;</code> convention.</p>
         </div>
       </article>
     </div>

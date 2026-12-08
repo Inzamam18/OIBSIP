@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inzamam · Level 1 Task 3 · Data Cleaning Dashboard | OIBSIP</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="dashboard_data.js"></script>
+  <style>
+    :root {
+      --bg: #0b1120; --surface: #111827; --surface-2: #1e293b; --border: #263248;
+      --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8; --accent2: #818cf8;
+      --green: #34d399; --red: #f87171; --amber: #fbbf24;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #1e1b4b 0%, var(--bg) 48%);
+      color: var(--text); line-height: 1.55; min-height: 100vh;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1320px; margin: 0 auto; padding: 24px 20px 64px; }
+
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 22px;
+    }
+    .badge {
+      display: inline-block; font-size: 12px; font-weight: 600; letter-spacing: 0.04em;
+      padding: 4px 10px; border-radius: 999px; background: rgba(52,211,153,0.14);
+      color: var(--green); border: 1px solid rgba(52,211,153,0.3); margin-bottom: 8px;
+    }
+    h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 0.94rem; margin-top: 4px; }
+    .nav-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px;
+      border-radius: 8px; font-size: 0.875rem; font-weight: 600; cursor: pointer;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    }
+    .btn:hover { border-color: var(--accent); text-decoration: none; }
+    .btn-primary { background: linear-gradient(135deg, #0284c7, #4f46e5); border-color: transparent; }
+
+    /* Mode Switcher */
+    .control-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; margin-bottom: 22px;
+    }
+    .mode-switch { display: inline-flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 4px; gap: 4px; }
+    .mode-btn {
+      padding: 8px 16px; border: none; border-radius: 7px; font-weight: 700; font-size: 0.88rem;
+      cursor: pointer; background: transparent; color: var(--muted); transition: 0.15s;
+    }
+    .mode-btn.raw.active { background: rgba(248,113,113,0.2); color: var(--red); border: 1px solid rgba(248,113,113,0.45); }
+    .mode-btn.clean.active { background: rgba(52,211,153,0.2); color: var(--green); border: 1px solid rgba(52,211,153,0.45); }
+
+    .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .filters select {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 10px; font-size: 0.88rem;
+    }
+
+    /* KPIs */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px;
+      position: relative; overflow: hidden;
+    }
+    .kpi-card::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+    }
+    .kpi-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 1.75rem; font-weight: 700; margin: 6px 0 4px; }
+    .kpi-note { font-size: 0.82rem; color: var(--muted); }
+    .good { color: var(--green); }
+    .bad { color: var(--red); }
+
+    .charts-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 18px; margin-bottom: 34px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+    .span-12 { grid-column: span 12; }
+    .span-6 { grid-column: span 6; }
+    .card-header { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 12px; }
+    .card-title { font-size: 1.02rem; font-weight: 700; }
+    .card-sub { font-size: 0.8rem; color: var(--muted); }
+    .chart-wrap { position: relative; height: 300px; }
+
+    .section-title { font-size: 1.3rem; font-weight: 700; margin: 34px 0 8px; }
+    .section-desc { color: var(--muted); font-size: 0.92rem; margin-bottom: 16px; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 32px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-2); color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    tr:last-child td { border-bottom: none; }
+    code { background: rgba(148,163,184,0.14); padding: 2px 6px; border-radius: 5px; font-size: 0.84em; }
+
+    /* Gallery */
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 18px; }
+    .gallery-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .gallery-card img { width: 100%; border-radius: 8px; background: #fff; cursor: zoom-in; border: 1px solid var(--border); }
+    .gallery-caption { font-size: 0.86rem; color: var(--muted); }
+    .gallery-caption strong { color: var(--text); }
+
+    .lightbox { display: none; position: fixed; inset: 0; background: rgba(2,6,23,0.92); z-index: 999; align-items: center; justify-content: center; padding: 24px; }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 95vw; max-height: 90vh; border-radius: 10px; background: #fff; }
+
+    @media (max-width: 960px) {
+      .span-6 { grid-column: span 12; }
+      .gallery-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div>
+        <span class="badge">OIBSIP · Level 1 · Task 3</span>
+        <h1>Data Cleaning Pipeline & Quality Scorecard</h1>
+        <p class="subtitle">Transforming messy global tech layoffs data (2,361 raw rows → 1,994 clean rows, 0 nulls, 100% schema accuracy) · By Inzamam</p>
+      </div>
+      <div class="nav-actions">
+        <a class="btn" href="../index.html">← All Tasks</a>
+        <a class="btn" href="data/layoffs_cleaned.csv" download>Download Clean CSV</a>
+        <a class="btn" href="https://github.com/Inzamam18/OIBSIP/blob/main/Inzamam_Level1_Task3/Inzamam_Level1_Task3.ipynb" target="_blank" rel="noopener">View Notebook (.ipynb)</a>
+        <a class="btn btn-primary" href="https://github.com/Inzamam18/OIBSIP" target="_blank" rel="noopener">GitHub Repo</a>
+      </div>
+    </header>
+
+    <section class="control-bar">
+      <div>
+        <div style="font-size:12px; color:var(--muted); font-weight:600; text-transform:uppercase; margin-bottom:6px;">Inspect Pipeline State</div>
+        <div class="mode-switch">
+          <button id="btnRaw" class="mode-btn raw" type="button">Before Cleaning (Raw)</button>
+          <button id="btnClean" class="mode-btn clean active" type="button">After Cleaning (Final)</button>
+        </div>
+      </div>
+
+      <div class="filters">
+        <select id="yearFilter"><option value="ALL">All Years (2020–2023)</option></select>
+        <select id="industryFilter"><option value="ALL">All Industries</option></select>
+        <select id="countryFilter"><option value="ALL">Top Countries (All)</option></select>
+        <label style="font-size:0.85rem; color:var(--muted); display:flex; align-items:center; gap:6px; cursor:pointer;">
+          <input type="checkbox" id="cappedToggle" /> Use IQR-Capped Layoffs
+        </label>
+      </div>
+    </section>
+
+    <!-- KPI Scorecard -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Rows</div>
+        <div class="kpi-value" id="kpiRows">—</div>
+        <div class="kpi-note" id="kpiRowsNote">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Null Cells</div>
+        <div class="kpi-value" id="kpiNulls">—</div>
+        <div class="kpi-note" id="kpiNullsNote">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Exact Duplicates</div>
+        <div class="kpi-value" id="kpiDups">—</div>
+        <div class="kpi-note" id="kpiDupsNote">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Formatting Defects</div>
+        <div class="kpi-value" id="kpiFmt">—</div>
+        <div class="kpi-note" id="kpiFmtNote">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Dtype Accuracy</div>
+        <div class="kpi-value" id="kpiDtype">—</div>
+        <div class="kpi-note" id="kpiDtypeNote">—</div>
+      </div>
+    </section>
+
+    <!-- Interactive Charts -->
+    <section class="charts-grid">
+      <div class="card span-6">
+        <div class="card-header">
+          <div class="card-title" id="nullChartTitle">Null Count per Column (After Cleaning)</div>
+          <div class="card-sub">Toggle Raw vs. Clean above to compare</div>
+        </div>
+        <div class="chart-wrap"><canvas id="nullChart"></canvas></div>
+      </div>
+
+      <div class="card span-6">
+        <div class="card-header">
+          <div class="card-title" id="stdChartTitle">Standardisation: Crypto Industry Labels</div>
+          <div class="card-sub">Normalized text & trailing punctuation</div>
+        </div>
+        <div class="chart-wrap"><canvas id="stdChart"></canvas></div>
+      </div>
+
+      <div class="card span-6">
+        <div class="card-header">
+          <div class="card-title">Cleaned Monthly Layoffs Trend</div>
+          <div class="card-sub" id="trendSub">Filtered cleaned dataset (2020–2023)</div>
+        </div>
+        <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+      </div>
+
+      <div class="card span-6">
+        <div class="card-header">
+          <div class="card-title">Top Industries by Cleaned Layoff Volume</div>
+          <div class="card-sub">Toggle "IQR-Capped" above to compare outlier impact</div>
+        </div>
+        <div class="chart-wrap"><canvas id="indChart"></canvas></div>
+      </div>
+    </section>
+
+    <h2 class="section-title">Column-by-Column Cleaning Decisions</h2>
+    <p class="section-desc">Every transformation is justified and documented in <a href="https://github.com/Inzamam18/OIBSIP/blob/main/Inzamam_Level1_Task3/Inzamam_Level1_Task3.ipynb" target="_blank" rel="noopener">Inzamam_Level1_Task3.ipynb</a>.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Column</th>
+            <th>Raw Issues</th>
+            <th>Cleaning & Imputation Strategy</th>
+            <th>Cleaned Dtype</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>company</code></td><td>11 leading/trailing whitespace issues; 5 exact duplicate rows</td><td>Trim whitespace (<code>str.strip()</code>) & deduplicate (<code>5</code> rows removed)</td><td><code>string</code></td></tr>
+          <tr><td><code>industry</code></td><td>4 nulls; 3 Crypto variants (<code>Crypto</code>, <code>Crypto Currency</code>, <code>CryptoCurrency</code>)</td><td>Company-lookup recovery (<code>Airbnb</code>, <code>Juul</code>, <code>Carvana</code>) + <code>'Unknown'</code> + unified <code>'Crypto'</code></td><td><code>string</code></td></tr>
+          <tr><td><code>country</code></td><td>4 records with trailing period (<code>'United States.'</code>)</td><td>Strip whitespace & trailing punctuation (<code>str.rstrip('.')</code>)</td><td><code>string</code></td></tr>
+          <tr><td><code>date</code></td><td>1 null (<code>Blackbaud</code>); stored as text <code>M/D/YYYY</code></td><td>Drop single null-date row (lacks all metrics); parse to <code>datetime64</code></td><td><code>datetime64</code></td></tr>
+          <tr><td><code>stage</code></td><td>6 nulls (5 after dropping null-date/empty rows)</td><td>Fill with explicit <code>'Unknown'</code> to avoid guessing private startup rounds</td><td><code>string</code></td></tr>
+          <tr><td><code>total_laid_off</code></td><td>740 nulls; stored as <code>float64</code>; 254 IQR outliers (up to 12,000)</td><td>Drop 361 rows missing both layoff metrics; industry-median impute 378 nulls; flag + IQR-cap companion</td><td><code>int64</code></td></tr>
+          <tr><td><code>percentage_laid_off</code></td><td>785 nulls; 171 IQR outliers (up to 1.00 = shutdown)</td><td>Stage-grouped median imputation for 423 partial nulls; retain valid [0, 1] ratios</td><td><code>float64</code></td></tr>
+          <tr><td><code>funds_raised_millions</code></td><td>209 nulls; 215 IQR outliers (up to $121,900M)</td><td>Stage-grouped median imputation for 164 nulls; retain & flag + IQR-cap companion</td><td><code>float64</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="section-title">Python Notebook Audit Visuals</h2>
+    <p class="section-desc">Click any chart generated by <code>Inzamam_Level1_Task3.ipynb</code> to inspect full-screen.</p>
+
+    <section class="gallery-grid">
+      <div class="gallery-card">
+        <img src="assets/01_missing_data_audit.png" alt="Missing Data Audit" onclick="openLightbox(this.src)" />
+        <div class="gallery-caption"><strong>Initial Missingness Audit:</strong> 1,745 missing values across 6 columns in the raw 2,361-row dataset.</div>
+      </div>
+      <div class="gallery-card">
+        <img src="assets/02_standardisation_audit.png" alt="Standardisation Audit" onclick="openLightbox(this.src)" />
+        <div class="gallery-caption"><strong>Standardisation & Deduplication:</strong> Unified 3 Crypto variants (102 records), trimmed 11 company strings, fixed trailing dot, removed 5 duplicates.</div>
+      </div>
+      <div class="gallery-card">
+        <img src="assets/03_outlier_detection.png" alt="Outlier Detection" onclick="openLightbox(this.src)" />
+        <div class="gallery-caption"><strong>Outlier Detection (Raw vs. IQR-Winsorized):</strong> Real macro outliers (Google 12,000; Meta 11,000; Netflix $121.9B) retained, flagged, and paired with IQR-capped columns.</div>
+      </div>
+      <div class="gallery-card">
+        <img src="assets/04_before_vs_after_summary.png" alt="Before vs After Summary" onclick="openLightbox(this.src)" />
+        <div class="gallery-caption"><strong>Before vs. After Scorecard:</strong> Null cells 1,745 → 0, duplicates 5 → 0, formatting defects 14 → 0.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
+    <img id="lightboxImg" src="" alt="Expanded chart" />
+  </div>
+
+  <script>
+    const D = window.CLEANING_DASHBOARD_DATA;
+    let mode = 'clean';
+    const charts = {};
+    const yearSel = document.getElementById('yearFilter');
+    const indSel = document.getElementById('industryFilter');
+    const ctrySel = document.getElementById('countryFilter');
+    const capChk = document.getElementById('cappedToggle');
+
+    D.meta.years.forEach(y => yearSel.add(new Option(y, y)));
+    D.meta.industries.forEach(i => indSel.add(new Option(i, i)));
+    D.meta.countries.forEach(c => ctrySel.add(new Option(c, c)));
+
+    Chart.defaults.color = '#cbd5e1';
+    Chart.defaults.borderColor = 'rgba(148,163,184,0.12)';
+
+    function upsert(id, cfg) {
+      if (charts[id]) charts[id].destroy();
+      charts[id] = new Chart(document.getElementById(id), cfg);
+    }
+
+    function render() {
+      const s = D.summary[mode];
+      const isClean = mode === 'clean';
+
+      document.getElementById('kpiRows').textContent = s.rows.toLocaleString();
+      document.getElementById('kpiRowsNote').textContent = isClean ? '367 uninformative/dup rows removed' : 'Includes 5 dups & 362 empty layoff rows';
+
+      const kNull = document.getElementById('kpiNulls');
+      kNull.textContent = s.nulls.toLocaleString();
+      kNull.className = 'kpi-value ' + (isClean ? 'good' : 'bad');
+      document.getElementById('kpiNullsNote').textContent = isClean ? 'All nulls resolved' : 'Across 6 columns';
+
+      const kDup = document.getElementById('kpiDups');
+      kDup.textContent = s.dups;
+      kDup.className = 'kpi-value ' + (isClean ? 'good' : 'bad');
+      document.getElementById('kpiDupsNote').textContent = isClean ? '100% unique events' : '5 exact duplicate pairs';
+
+      const kFmt = document.getElementById('kpiFmt');
+      kFmt.textContent = s.formatting_defects;
+      kFmt.className = 'kpi-value ' + (isClean ? 'good' : 'bad');
+      document.getElementById('kpiFmtNote').textContent = isClean ? 'Whitespace, Crypto & Country unified' : '11 whitespace + 3 label defects';
+
+      const kDt = document.getElementById('kpiDtype');
+      kDt.textContent = s.dtype_accuracy.toFixed(1) + '%';
+      kDt.className = 'kpi-value ' + (isClean ? 'good' : 'bad');
+      document.getElementById('kpiDtypeNote').textContent = isClean ? '9/9 core dtypes accurate' : '2/9 core dtypes accurate';
+
+      // Nulls chart
+      const cols = Object.keys(s.nulls_by_col);
+      document.getElementById('nullChartTitle').textContent = isClean ? 'Null Count per Column (After Cleaning: All 0)' : 'Null Count per Column (Before Cleaning)';
+      upsert('nullChart', {
+        type: 'bar',
+        data: {
+          labels: cols,
+          datasets: [{
+            label: 'Nulls',
+            data: cols.map(c => s.nulls_by_col[c]),
+            backgroundColor: isClean ? '#34d399' : '#f87171',
+            borderRadius: 5
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, suggestedMax: 820 } }
+        }
+      });
+
+      // Standardisation chart
+      const cKeys = Object.keys(s.crypto_variants);
+      document.getElementById('stdChartTitle').textContent = isClean ? 'Standardisation: Crypto Unified (102 Records)' : 'Standardisation Issue: Split Crypto Labels';
+      upsert('stdChart', {
+        type: 'bar',
+        data: {
+          labels: cKeys,
+          datasets: [{
+            label: 'Records',
+            data: cKeys.map(k => s.crypto_variants[k]),
+            backgroundColor: isClean ? ['#34d399'] : ['#fbbf24', '#f87171', '#f87171'],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, suggestedMax: 115 } }
+        }
+      });
+
+      // Cleaned analytics charts (filtered)
+      const yV = yearSel.value, iV = indSel.value, cV = ctrySel.value, useCap = capChk.checked;
+      const ymMap = {}, indMap = {};
+      let totalLaid = 0, totalEvents = 0;
+
+      for (const [y, ym, ind, ctry, ev, lo, loCap, outCnt] of D.rows) {
+        if ((yV !== 'ALL' && y !== yV) || (iV !== 'ALL' && ind !== iV) || (cV !== 'ALL' && ctry !== cV)) continue;
+        const val = useCap ? loCap : lo;
+        ymMap[ym] = (ymMap[ym] || 0) + val;
+        indMap[ind] = (indMap[ind] || 0) + val;
+        totalLaid += val;
+        totalEvents += ev;
+      }
+
+      document.getElementById('trendSub').textContent = `${totalEvents.toLocaleString()} cleaned events | ${totalLaid.toLocaleString()} employees laid off${useCap ? ' (IQR-capped)' : ''}`;
+      const ymKeys = Object.keys(ymMap).sort();
+      upsert('trendChart', {
+        type: 'line',
+        data: {
+          labels: ymKeys,
+          datasets: [{
+            label: 'Employees Laid Off',
+            data: ymKeys.map(k => ymMap[k]),
+            borderColor: '#38bdf8',
+            backgroundColor: 'rgba(56,189,248,0.16)',
+            fill: true, tension: 0.25, pointRadius: 2.5
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+      });
+
+      const topInd = Object.entries(indMap).sort((a, b) => b[1] - a[1]).slice(0, 10);
+      upsert('indChart', {
+        type: 'bar',
+        data: {
+          labels: topInd.map(e => e[0]),
+          datasets: [{
+            label: 'Employees Laid Off',
+            data: topInd.map(e => e[1]),
+            backgroundColor: '#818cf8',
+            borderRadius: 5
+          }]
+        },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+      });
+    }
+
+    function openLightbox(src) {
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightbox').classList.add('open');
+    }
+
+    document.getElementById('btnRaw').addEventListener('click', () => {
+      mode = 'raw';
+      document.getElementById('btnRaw').classList.add('active');
+      document.getElementById('btnClean').classList.remove('active');
+      render();
+    });
+    document.getElementById('btnClean').addEventListener('click', () => {
+      mode = 'clean';
+      document.getElementById('btnClean').classList.add('active');
+      document.getElementById('btnRaw').classList.remove('active');
+      render();
+    });
+    [yearSel, indSel, ctrySel, capChk].forEach(el => el.addEventListener('change', render));
+    render();
+  </script>
+</body>
+</html>
