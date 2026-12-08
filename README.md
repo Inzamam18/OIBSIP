@@ -1,6 +1,6 @@
 # OIBSIP — Data Analytics Internship Repository
 
-**Intern:** Inzamam  
+**Intern:** Inzamamul Haque Hamid Ali Khan
 **Domain:** Data Analytics  
 **Live Portfolio & Interactive Demos:** https://inzamam18.github.io/OIBSIP/  
 **GitHub Repository:** https://github.com/Inzamam18/OIBSIP
