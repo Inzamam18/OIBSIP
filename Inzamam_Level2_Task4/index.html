@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inzamam · Level 2 Task 4 · Android App Market & Sentiment | OIBSIP</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <script src="playstore_data.js"></script>
+  <style>
+    :root {
+      --bg: #0b1120; --surface: #111827; --surface-2: #1e293b; --border: #263248;
+      --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8; --accent2: #818cf8;
+      --green: #34d399; --red: #f87171; --amber: #fbbf24;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #064e3b 0%, var(--bg) 48%);
+      color: var(--text); line-height: 1.55; min-height: 100vh;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1320px; margin: 0 auto; padding: 24px 20px 64px; }
+
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 22px;
+    }
+    .badge {
+      display: inline-block; font-size: 12px; font-weight: 600; letter-spacing: 0.04em;
+      padding: 4px 10px; border-radius: 999px; background: rgba(52,211,153,0.16);
+      color: var(--green); border: 1px solid rgba(52,211,153,0.35); margin-bottom: 8px;
+    }
+    h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 0.94rem; margin-top: 4px; }
+    .nav-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px;
+      border-radius: 8px; font-size: 0.875rem; font-weight: 600; cursor: pointer;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    }
+    .btn:hover { border-color: var(--accent); text-decoration: none; }
+    .btn-primary { background: linear-gradient(135deg, #059669, #0284c7); border-color: transparent; }
+
+    .filter-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; margin-bottom: 22px;
+    }
+    .tabs { display: inline-flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 4px; gap: 4px; }
+    .tab-btn {
+      padding: 7px 14px; border: none; border-radius: 6px; font-weight: 700; font-size: 0.85rem;
+      cursor: pointer; background: transparent; color: var(--muted);
+    }
+    .tab-btn.active { background: var(--green); color: #0b1120; }
+    select {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 12px; font-size: 0.88rem;
+    }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; position: relative; overflow: hidden; }
+    .kpi-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--green), var(--accent)); }
+    .kpi-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 1.7rem; font-weight: 700; margin: 4px 0; }
+    .kpi-note { font-size: 0.8rem; color: var(--muted); }
+
+    .charts-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 18px; margin-bottom: 30px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+    .span-12 { grid-column: span 12; }
+    .span-6 { grid-column: span 6; }
+    .card-title { font-size: 1.02rem; font-weight: 700; margin-bottom: 4px; }
+    .card-sub { font-size: 0.82rem; color: var(--muted); margin-bottom: 12px; }
+    .chart-wrap { position: relative; height: 340px; }
+
+    .section-title { font-size: 1.3rem; font-weight: 700; margin: 30px 0 8px; }
+    .section-desc { color: var(--muted); font-size: 0.92rem; margin-bottom: 16px; }
+
+    .ins-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 32px; }
+    .ins-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; border-left: 4px solid var(--green); }
+    .ins-num { font-size: 0.76rem; font-weight: 700; color: var(--green); text-transform: uppercase; letter-spacing: 0.05em; }
+    .ins-card h3 { font-size: 1.02rem; margin: 6px 0 8px; }
+    .ins-card p { font-size: 0.88rem; color: var(--muted); }
+
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 18px; }
+    .gallery-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .gallery-card img { width: 100%; border-radius: 8px; background: #fff; cursor: zoom-in; border: 1px solid var(--border); }
+    .gallery-caption { font-size: 0.86rem; color: var(--muted); }
+    .gallery-caption strong { color: var(--text); }
+
+    .lightbox { display: none; position: fixed; inset: 0; background: rgba(2,6,23,0.92); z-index: 999; align-items: center; justify-content: center; padding: 24px; }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 95vw; max-height: 90vh; border-radius: 10px; background: #fff; }
+
+    @media (max-width: 960px) {
+      .span-6 { grid-column: span 12; }
+      .gallery-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div>
+        <span class="badge">OIBSIP · Level 2 · Task 4</span>
+        <h1>Unveiling the Android App Market (Google Play Store)</h1>
+        <p class="subtitle">Ecosystem EDA, Pricing & Revenue Estimates, and VADER Sentiment Analysis across 9,659 Apps & 29,692 User Reviews · By Inzamam</p>
+      </div>
+      <div class="nav-actions">
+        <a class="btn" href="../index.html">← All Tasks</a>
+        <a class="btn" href="https://github.com/Inzamam18/OIBSIP/blob/main/Inzamam_Level2_Task4/Inzamam_Level2_Task4.ipynb" target="_blank" rel="noopener">View Notebook (.ipynb)</a>
+        <a class="btn btn-primary" href="https://github.com/Inzamam18/OIBSIP" target="_blank" rel="noopener">GitHub Repo</a>
+      </div>
+    </header>
+
+    <section class="filter-bar">
+      <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+        <span style="font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase;">App Pricing Type:</span>
+        <div class="tabs">
+          <button class="tab-btn active" data-type="ALL" type="button">All Apps (9,659)</button>
+          <button class="tab-btn" data-type="Free" type="button">Free (8,905)</button>
+          <button class="tab-btn" data-type="Paid" type="button">Paid (754)</button>
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:10px;">
+        <label for="metricSelect" style="font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase;">Rank Categories By:</label>
+        <select id="metricSelect">
+          <option value="app_count">App Saturation (Count)</option>
+          <option value="avg_rating">Average Star Rating</option>
+          <option value="installs">Total Installs</option>
+          <option value="revenue">Estimated Gross Revenue ($)</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Filtered Apps</div>
+        <div class="kpi-value" id="kApps">—</div>
+        <div class="kpi-note">Across 33 categories</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Average Rating</div>
+        <div class="kpi-value" id="kRating" style="color:var(--amber);">—</div>
+        <div class="kpi-note">Scale 1.0 – 5.0 stars</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Installs</div>
+        <div class="kpi-value" id="kInstalls" style="color:var(--accent);">—</div>
+        <div class="kpi-note">Cumulative downloads</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Est. Storefront Revenue</div>
+        <div class="kpi-value" id="kRev" style="color:var(--green);">—</div>
+        <div class="kpi-note">Price × Installs (Paid downloads)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">VADER Positive Sentiment</div>
+        <div class="kpi-value">68.0%</div>
+        <div class="kpi-note">20,196 of 29,692 unique reviews</div>
+      </div>
+    </section>
+
+    <section class="charts-grid">
+      <div class="card span-12">
+        <div class="card-title">Interactive Plotly Opportunity Map: Saturation vs. Average Rating vs. VADER Sentiment</div>
+        <div class="card-sub">Bubble size = Total Installs · Color = VADER Positive Review Share (%) · Hover any bubble to inspect revenue & metrics.</div>
+        <div id="plotlyMap" style="height:440px;"></div>
+      </div>
+
+      <div class="card span-6">
+        <div class="card-title" id="catTitle">Top 12 Categories by App Saturation</div>
+        <div class="card-sub">Updates live with your Pricing Type & Metric filters above.</div>
+        <div class="chart-wrap"><canvas id="catChart"></canvas></div>
+      </div>
+
+      <div class="card span-6">
+        <div class="card-title">VADER User Sentiment by Category (Top vs. Most Frustrating)</div>
+        <div class="card-sub">Categories with ≥100 matched reviews — green = Positive %, red = Negative %.</div>
+        <div class="chart-wrap"><canvas id="sentChart"></canvas></div>
+      </div>
+    </section>
+
+    <h2 class="section-title">3 Data-Driven Launch Insights for App Developers</h2>
+    <p class="section-desc">Strategic recommendations synthesized from category saturation, pricing, size, and VADER sentiment.</p>
+    <section class="ins-grid">
+      <div class="ins-card">
+        <div class="ins-num">Insight 01 · Niche Selection</div>
+        <h3>Target Underserved High-Delight Verticals</h3>
+        <p><strong>FAMILY (1,877), GAME (945), and TOOLS (829)</strong> saturate 37.8% of the store. Low-competition niches like <strong>HEALTH_AND_FITNESS (4.24★, 78.5% pos)</strong>, <strong>EDUCATION (4.35★, 77.6% pos)</strong>, and <strong>EVENTS (4.44★, 80.1% pos)</strong> deliver superior ratings.</p>
+      </div>
+      <div class="ins-card">
+        <div class="ins-num">Insight 02 · Monetisation & Size</div>
+        <h3>Go Freemium or Stay Under $4.99</h3>
+        <p><strong>92.2%</strong> of Play Store apps are Free, and <strong>75% of Paid apps cost ≤ $4.99</strong> (median $2.99). App size has weak linear impact on installs (r=0.134), so keep initial binaries lean (&lt;30 MB).</p>
+      </div>
+      <div class="ins-card">
+        <div class="ins-num">Insight 03 · Quality Wedge</div>
+        <h3>Solve UX Pain in High-Friction Verticals</h3>
+        <p><strong>VIDEO_PLAYERS (31.9% neg), SOCIAL (31.5% neg), NEWS (25.2% neg), and FINANCE (24.2% neg)</strong> suffer high negative VADER scores — giving fast, low-ad challengers an immediate edge.</p>
+      </div>
+    </section>
+
+    <h2 class="section-title">Python Notebook Visualisations (`matplotlib` & `seaborn`)</h2>
+    <p class="section-desc">Click any chart from <a href="https://github.com/Inzamam18/OIBSIP/blob/main/Inzamam_Level2_Task4/Inzamam_Level2_Task4.ipynb" target="_blank" rel="noopener">Inzamam_Level2_Task4.ipynb</a> to enlarge.</p>
+    <section class="gallery-grid">
+      <div class="gallery-card">
+        <img src="assets/01_category_saturation.png" alt="Category Saturation" onclick="openLightbox(this.src)" />
+        <div class="gallery-caption"><strong>Category Saturation:</strong> FAMILY, GAME, and TOOLS comprise 37.8% of the 9,659 unique apps.</div>
+      </div>
+      <div class="gallery-card">
+        <img src="assets/03_size_vs_installs.png" alt="Size vs Installs" onclick="openLightbox(this.src)" />
+        <div class="gallery-caption"><strong>App Size vs. Installs:</strong> Weak linear correlation (r=0.134), moderate log–log trend (r=0.299); 50–100 MB median reaches 1,000K installs.</div>
+      </div>
+      <div class="gallery-card">
+        <img src="assets/04_pricing_and_revenue.png" alt="Pricing and Revenue" onclick="openLightbox(this.src)" />
+        <div class="gallery-caption"><strong>Pricing & Revenue:</strong> 92.2% Free vs. 7.8% Paid ($2.99 median); FAMILY ($115.7M) & LIFESTYLE ($57.6M) lead gross revenue estimates.</div>
+      </div>
+      <div class="gallery-card">
+        <img src="assets/05_vader_sentiment_analysis.png" alt="VADER Sentiment" onclick="openLightbox(this.src)" />
+        <div class="gallery-caption"><strong>VADER Sentiment:</strong> 68.0% Positive overall; AUTO_AND_VEHICLES (82.3%) leads while VIDEO_PLAYERS (31.9% neg) & SOCIAL (31.5% neg) trail.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
+    <img id="lightboxImg" src="" alt="Expanded chart" />
+  </div>
+
+  <script>
+    const P = window.PLAYSTORE_DASHBOARD_DATA;
+    let typeFilter = 'ALL';
+    const metricSel = document.getElementById('metricSelect');
+    const charts = {};
+
+    Chart.defaults.color = '#cbd5e1';
+    Chart.defaults.borderColor = 'rgba(148,163,184,0.12)';
+
+    const sentByCat = {};
+    P.sentiment.forEach(s => sentByCat[s.Category] = s);
+
+    function fmtBig(v) {
+      if (v >= 1e9) return (v / 1e9).toFixed(2) + 'B';
+      if (v >= 1e6) return (v / 1e6).toFixed(1) + 'M';
+      if (v >= 1e3) return (v / 1e3).toFixed(1) + 'K';
+      return v.toLocaleString();
+    }
+
+    function render() {
+      const catMap = {};
+      let totApps = 0, totRsum = 0, totRcnt = 0, totInst = 0, totRev = 0;
+
+      for (const r of P.cat_type) {
+        if (typeFilter !== 'ALL' && r.Type !== typeFilter) continue;
+        totApps += r.app_count; totRsum += r.rating_sum; totRcnt += r.rating_cnt;
+        totInst += r.installs; totRev += r.revenue;
+        if (!catMap[r.Category]) {
+          catMap[r.Category] = { Category: r.Category, app_count: 0, rating_sum: 0, rating_cnt: 0, installs: 0, revenue: 0 };
+        }
+        const c = catMap[r.Category];
+        c.app_count += r.app_count; c.rating_sum += r.rating_sum; c.rating_cnt += r.rating_cnt;
+        c.installs += r.installs; c.revenue += r.revenue;
+      }
+
+      const list = Object.values(catMap).map(c => {
+        const s = sentByCat[c.Category];
+        return {
+          ...c,
+          avg_rating: c.rating_cnt ? c.rating_sum / c.rating_cnt : 0,
+          pos_pct: s ? s.pos_pct : 68.0
+        };
+      });
+
+      document.getElementById('kApps').textContent = totApps.toLocaleString();
+      document.getElementById('kRating').textContent = totRcnt ? (totRsum / totRcnt).toFixed(2) : '—';
+      document.getElementById('kInstalls').textContent = fmtBig(totInst);
+      document.getElementById('kRev').textContent = '$' + fmtBig(totRev);
+
+      // Plotly Bubble Map
+      Plotly.newPlot('plotlyMap', [{
+        x: list.map(c => c.app_count),
+        y: list.map(c => c.avg_rating),
+        text: list.map(c => `<b>${c.Category}</b><br>Apps: ${c.app_count}<br>Avg Rating: ${c.avg_rating.toFixed(2)}<br>Installs: ${fmtBig(c.installs)}<br>Est. Rev: $${fmtBig(c.revenue)}<br>VADER Pos: ${c.pos_pct.toFixed(1)}%`),
+        hoverinfo: 'text',
+        mode: 'markers',
+        marker: {
+          size: list.map(c => Math.max(10, Math.sqrt(c.installs) / 2500)),
+          color: list.map(c => c.pos_pct),
+          colorscale: 'RdYlGn',
+          showscale: true,
+          colorbar: { title: 'Pos %', tickfont: { color: '#cbd5e1' }, titlefont: { color: '#cbd5e1' } },
+          line: { width: 1, color: '#0f172a' }
+        }
+      }], {
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor: 'rgba(15,23,42,0.55)',
+        font: { color: '#cbd5e1' },
+        margin: { t: 20, r: 20, b: 50, l: 55 },
+        xaxis: { title: 'Category Saturation (App Count)', gridcolor: 'rgba(148,163,184,0.12)' },
+        yaxis: { title: 'Average Star Rating', gridcolor: 'rgba(148,163,184,0.12)' }
+      }, { responsive: true });
+
+      // Top 12 Bar Chart
+      const mKey = metricSel.value;
+      const titles = {
+        app_count: 'Top 12 Categories by App Saturation',
+        avg_rating: 'Top 12 Categories by Average Star Rating',
+        installs: 'Top 12 Categories by Total Installs',
+        revenue: 'Top 12 Categories by Estimated Revenue ($)'
+      };
+      document.getElementById('catTitle').textContent = titles[mKey];
+      const top12 = [...list].sort((a, b) => b[mKey] - a[mKey]).slice(0, 12);
+
+      if (charts.cat) charts.cat.destroy();
+      charts.cat = new Chart(document.getElementById('catChart'), {
+        type: 'bar',
+        data: {
+          labels: top12.map(c => c.Category),
+          datasets: [{
+            label: mKey,
+            data: top12.map(c => c[mKey]),
+            backgroundColor: '#38bdf8',
+            borderRadius: 5
+          }]
+        },
+        options: {
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: {
+              min: mKey === 'avg_rating' ? 3.8 : 0,
+              ticks: { callback: v => mKey === 'revenue' ? '$' + fmtBig(v) : (mKey === 'installs' ? fmtBig(v) : v) }
+            }
+          }
+        }
+      });
+    }
+
+    // Sentiment Extremes Chart (>= 100 matched reviews)
+    const sentFiltered = P.sentiment.filter(s => s.rev_count >= 100).sort((a, b) => b.pos_pct - a.pos_pct);
+    const sentShow = [...sentFiltered.slice(0, 5), ...sentFiltered.slice(-5)];
+    new Chart(document.getElementById('sentChart'), {
+      type: 'bar',
+      data: {
+        labels: sentShow.map(s => s.Category),
+        datasets: [
+          { label: 'Positive %', data: sentShow.map(s => s.pos_pct), backgroundColor: '#34d399', borderRadius: 4 },
+          { label: 'Negative %', data: sentShow.map(s => s.neg_pct), backgroundColor: '#f87171', borderRadius: 4 }
+        ]
+      },
+      options: {
+        indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom' } },
+        scales: { x: { max: 100, ticks: { callback: v => v + '%' } } }
+      }
+    });
+
+    function openLightbox(src) {
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightbox').classList.add('open');
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        typeFilter = btn.dataset.type;
+        render();
+      });
+    });
+    metricSel.addEventListener('change', render);
+
+    render();
+  </script>
+</body>
+</html>

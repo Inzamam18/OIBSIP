@@ -50,6 +50,16 @@ OIBSIP/
     ├── requirements.txt
     ├── data/creditcard.csv.gz
     └── assets/
+└── Inzamam_Level2_Task4/                  # Level 2 · Task 4: Android App Market Analysis
+    ├── Inzamam_Level2_Task4.ipynb
+    ├── index.html                         # Interactive Play Store & Plotly Opportunity UI
+    ├── playstore_data.js
+    ├── README.md
+    ├── requirements.txt
+    ├── data/
+    │   ├── googleplaystore.csv
+    │   └── googleplaystore_user_reviews.csv
+    └── assets/
 ```
 
 ---
@@ -62,6 +72,7 @@ OIBSIP/
 | **Level 1 · Task 3** | **Cleaning Data (Global Layoffs)** | Python, pandas, numpy, matplotlib, seaborn, Jupyter, Chart.js | [Inzamam_Level1_Task3.ipynb](Inzamam_Level1_Task3/Inzamam_Level1_Task3.ipynb) | [Live Dashboard](https://inzamam18.github.io/OIBSIP/Inzamam_Level1_Task3/) |
 | **Level 2 · Task 1** | **Predicting House Prices (Linear Regression)** | Python, pandas, scikit-learn, matplotlib, seaborn, Jupyter, Chart.js | [Inzamam_Level2_Task1.ipynb](Inzamam_Level2_Task1/Inzamam_Level2_Task1.ipynb) | [Live Predictor](https://inzamam18.github.io/OIBSIP/Inzamam_Level2_Task1/) |
 | **Level 2 · Task 3** | **Credit Card Fraud Detection** | Python, pandas, scikit-learn, imbalanced-learn (SMOTE), matplotlib, seaborn, Chart.js | [Inzamam_Level2_Task3.ipynb](Inzamam_Level2_Task3/Inzamam_Level2_Task3.ipynb) | [Live Simulator](https://inzamam18.github.io/OIBSIP/Inzamam_Level2_Task3/) |
+| **Level 2 · Task 4** | **Android App Market (Google Play Store)** | Python, pandas, numpy, matplotlib, seaborn, VADER, Plotly, Chart.js | [Inzamam_Level2_Task4.ipynb](Inzamam_Level2_Task4/Inzamam_Level2_Task4.ipynb) | [Live Dashboard](https://inzamam18.github.io/OIBSIP/Inzamam_Level2_Task4/) |
 
 ---
 
