@@ -24,15 +24,23 @@ OIBSIP/
 │   ├── requirements.txt
 │   ├── data/customer_shopping_data.csv
 │   └── assets/
-└── Inzamam_Level1_Task3/                  # Level 1 · Task 3: Cleaning Data
-    ├── Inzamam_Level1_Task3.ipynb
-    ├── index.html                         # Interactive Before/After Data Quality Scorecard
-    ├── dashboard_data.js
+├── Inzamam_Level1_Task3/                  # Level 1 · Task 3: Cleaning Data
+│   ├── Inzamam_Level1_Task3.ipynb
+│   ├── index.html                         # Interactive Before/After Data Quality Scorecard
+│   ├── dashboard_data.js
+│   ├── README.md
+│   ├── requirements.txt
+│   ├── data/
+│   │   ├── layoffs_raw.csv
+│   │   └── layoffs_cleaned.csv
+│   └── assets/
+└── Inzamam_Level2_Task1/                  # Level 2 · Task 1: Predicting House Prices
+    ├── Inzamam_Level2_Task1.ipynb
+    ├── index.html                         # Live House Price Predictor & Diagnostics UI
+    ├── model_data.js
     ├── README.md
     ├── requirements.txt
-    ├── data/
-    │   ├── layoffs_raw.csv
-    │   └── layoffs_cleaned.csv
+    ├── data/ames_housing.csv
     └── assets/
 ```
 
@@ -44,6 +52,7 @@ OIBSIP/
 | :--- | :--- | :--- | :--- | :--- |
 | **Level 1 · Task 1** | **EDA on Retail Sales Data** | Python, pandas, matplotlib, seaborn, Jupyter, Chart.js | [Inzamam_Level1_Task1.ipynb](Inzamam_Level1_Task1/Inzamam_Level1_Task1.ipynb) | [Live Dashboard](https://inzamam18.github.io/OIBSIP/Inzamam_Level1_Task1/) |
 | **Level 1 · Task 3** | **Cleaning Data (Global Layoffs)** | Python, pandas, numpy, matplotlib, seaborn, Jupyter, Chart.js | [Inzamam_Level1_Task3.ipynb](Inzamam_Level1_Task3/Inzamam_Level1_Task3.ipynb) | [Live Dashboard](https://inzamam18.github.io/OIBSIP/Inzamam_Level1_Task3/) |
+| **Level 2 · Task 1** | **Predicting House Prices (Linear Regression)** | Python, pandas, scikit-learn, matplotlib, seaborn, Jupyter, Chart.js | [Inzamam_Level2_Task1.ipynb](Inzamam_Level2_Task1/Inzamam_Level2_Task1.ipynb) | [Live Predictor](https://inzamam18.github.io/OIBSIP/Inzamam_Level2_Task1/) |
 
 ---
 

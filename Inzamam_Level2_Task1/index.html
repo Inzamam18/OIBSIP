@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inzamam · Level 2 Task 1 · House Price Predictor | OIBSIP</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="model_data.js"></script>
+  <style>
+    :root {
+      --bg: #0b1120; --surface: #111827; --surface-2: #1e293b; --border: #263248;
+      --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8; --accent2: #818cf8;
+      --green: #34d399; --red: #f87171; --amber: #fbbf24;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #1e1b4b 0%, var(--bg) 48%);
+      color: var(--text); line-height: 1.55; min-height: 100vh;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1320px; margin: 0 auto; padding: 24px 20px 64px; }
+
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 22px;
+    }
+    .badge {
+      display: inline-block; font-size: 12px; font-weight: 600; letter-spacing: 0.04em;
+      padding: 4px 10px; border-radius: 999px; background: rgba(129,140,248,0.16);
+      color: var(--accent2); border: 1px solid rgba(129,140,248,0.35); margin-bottom: 8px;
+    }
+    h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 0.94rem; margin-top: 4px; }
+    .nav-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px;
+      border-radius: 8px; font-size: 0.875rem; font-weight: 600; cursor: pointer;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    }
+    .btn:hover { border-color: var(--accent); text-decoration: none; }
+    .btn-primary { background: linear-gradient(135deg, #0284c7, #4f46e5); border-color: transparent; }
+
+    /* Predictor Layout */
+    .predictor-grid { display: grid; grid-template-columns: 1.45fr 0.9fr; gap: 20px; margin-bottom: 24px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+    .card-title { font-size: 1.06rem; font-weight: 700; margin-bottom: 4px; }
+    .card-sub { font-size: 0.82rem; color: var(--muted); margin-bottom: 16px; }
+
+    .inputs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 12px; font-weight: 600; color: var(--muted); display: flex; justify-content: space-between; }
+    .field label span { color: var(--accent); font-weight: 700; }
+    .field input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .field select {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 10px; font-size: 0.86rem;
+    }
+
+    /* Prediction Output Panel */
+    .pred-panel {
+      display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+      background: linear-gradient(160deg, #172554 0%, #111827 70%);
+    }
+    .model-tabs { display: flex; gap: 6px; background: var(--surface-2); padding: 4px; border-radius: 9px; border: 1px solid var(--border); }
+    .model-tab {
+      flex: 1; padding: 8px 10px; border: none; border-radius: 7px; font-size: 0.82rem;
+      font-weight: 700; cursor: pointer; background: transparent; color: var(--muted);
+    }
+    .model-tab.active { background: var(--accent); color: #0b1120; }
+    .pred-box {
+      padding: 20px; border-radius: 12px; background: rgba(15,23,42,0.72);
+      border: 1px solid rgba(56,189,248,0.28); text-align: center;
+    }
+    .pred-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .pred-price { font-size: 2.5rem; font-weight: 800; color: var(--green); margin: 6px 0; letter-spacing: -0.02em; }
+    .pred-range { font-size: 0.84rem; color: var(--muted); }
+
+    .mini-kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .mini-kpi { background: rgba(15,23,42,0.65); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .mini-kpi .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 600; }
+    .mini-kpi .val { font-size: 1.15rem; font-weight: 700; margin-top: 2px; }
+
+    /* Charts */
+    .charts-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 18px; margin-bottom: 34px; }
+    .span-6 { grid-column: span 6; }
+    .chart-wrap { position: relative; height: 320px; }
+
+    .section-title { font-size: 1.3rem; font-weight: 700; margin: 30px 0 8px; }
+    .section-desc { color: var(--muted); font-size: 0.92rem; margin-bottom: 16px; }
+
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 18px; }
+    .gallery-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .gallery-card img { width: 100%; border-radius: 8px; background: #fff; cursor: zoom-in; border: 1px solid var(--border); }
+    .gallery-caption { font-size: 0.86rem; color: var(--muted); }
+    .gallery-caption strong { color: var(--text); }
+
+    .lightbox { display: none; position: fixed; inset: 0; background: rgba(2,6,23,0.92); z-index: 999; align-items: center; justify-content: center; padding: 24px; }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 95vw; max-height: 90vh; border-radius: 10px; background: #fff; }
+
+    @media (max-width: 980px) {
+      .predictor-grid { grid-template-columns: 1fr; }
+      .span-6 { grid-column: span 12; }
+      .gallery-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div>
+        <span class="badge">OIBSIP · Level 2 · Task 1</span>
+        <h1>Predicting House Prices with Linear Regression</h1>
+        <p class="subtitle">Live scikit-learn Regression Simulator & Diagnostics on the Ames Housing Dataset (2,930 properties, R² = 0.8812) · By Inzamam</p>
+      </div>
+      <div class="nav-actions">
+        <a class="btn" href="../index.html">← All Tasks</a>
+        <a class="btn" href="https://github.com/Inzamam18/OIBSIP/blob/main/Inzamam_Level2_Task1/Inzamam_Level2_Task1.ipynb" target="_blank" rel="noopener">View Notebook (.ipynb)</a>
+        <a class="btn btn-primary" href="https://github.com/Inzamam18/OIBSIP" target="_blank" rel="noopener">GitHub Repo</a>
+      </div>
+    </header>
+
+    <!-- Live Predictor + Model Selector -->
+    <section class="predictor-grid">
+      <div class="card">
+        <div class="card-title">Live House Price Estimator (Interactive Feature Controls)</div>
+        <div class="card-sub">Adjust area, quality, rooms, age, and neighborhood — runs the exact trained scikit-learn preprocessing & regression weights live.</div>
+        <div class="inputs-grid">
+          <div class="field">
+            <label>Living Area (sq ft) <span id="valArea">1,442</span></label>
+            <input type="range" id="inArea" min="500" max="4200" step="20" value="1442" />
+          </div>
+          <div class="field">
+            <label>Basement Area (sq ft) <span id="valBsmt">990</span></label>
+            <input type="range" id="inBsmt" min="0" max="2800" step="20" value="990" />
+          </div>
+          <div class="field">
+            <label>Overall Quality (1–10) <span id="valQual">6</span></label>
+            <input type="range" id="inQual" min="1" max="10" step="1" value="6" />
+          </div>
+          <div class="field">
+            <label>House Age (Years) <span id="valAge">34</span></label>
+            <input type="range" id="inAge" min="0" max="120" step="1" value="34" />
+          </div>
+          <div class="field">
+            <label>Bedrooms Above Grade <span id="valBeds">3</span></label>
+            <input type="range" id="inBeds" min="0" max="6" step="1" value="3" />
+          </div>
+          <div class="field">
+            <label>Full Bathrooms <span id="valBath">2</span></label>
+            <input type="range" id="inBath" min="0" max="4" step="1" value="2" />
+          </div>
+          <div class="field">
+            <label>Garage Capacity (Cars) <span id="valGar">2</span></label>
+            <input type="range" id="inGar" min="0" max="4" step="1" value="2" />
+          </div>
+          <div class="field">
+            <label>Lot Area (sq ft) <span id="valLot">9,436</span></label>
+            <input type="range" id="inLot" min="1500" max="35000" step="250" value="9436" />
+          </div>
+          <div class="field">
+            <label>Neighborhood (Location)</label>
+            <select id="inNeigh"></select>
+          </div>
+          <div class="field">
+            <label>Kitchen Quality</label>
+            <select id="inKitch"></select>
+          </div>
+          <div class="field">
+            <label>Basement Quality</label>
+            <select id="inBsmtQ"></select>
+          </div>
+          <div class="field">
+            <label>Building Type</label>
+            <select id="inBldg"></select>
+          </div>
+          <div class="field">
+            <label>Central Air</label>
+            <select id="inAir"></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card pred-panel">
+        <div>
+          <div class="card-title">Model Output & Evaluation Metrics</div>
+          <div class="card-sub" style="margin-bottom: 12px;">Switch between standard OLS Linear Regression, Ridge (L2), and Lasso (L1).</div>
+          <div class="model-tabs">
+            <button class="model-tab active" data-model="linear" type="button">Linear (OLS)</button>
+            <button class="model-tab" data-model="ridge" type="button">Ridge (L2)</button>
+            <button class="model-tab" data-model="lasso" type="button">Lasso (L1)</button>
+          </div>
+        </div>
+
+        <div class="pred-box">
+          <div class="pred-label">Estimated Market Sale Price</div>
+          <div class="pred-price" id="predPrice">$—</div>
+          <div class="pred-range" id="predRange">±1 Test RMSE Band: —</div>
+        </div>
+
+        <div class="mini-kpis">
+          <div class="mini-kpi">
+            <div class="lbl">Test R² Score</div>
+            <div class="val" id="mR2" style="color: var(--green);">—</div>
+          </div>
+          <div class="mini-kpi">
+            <div class="lbl">Test RMSE</div>
+            <div class="val" id="mRmse">—</div>
+          </div>
+          <div class="mini-kpi">
+            <div class="lbl">Test MAE</div>
+            <div class="val" id="mMae">—</div>
+          </div>
+          <div class="mini-kpi">
+            <div class="lbl">Test MSE</div>
+            <div class="val" id="mMse" style="font-size: 0.95rem;">—</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Charts -->
+    <section class="charts-grid">
+      <div class="card span-6">
+        <div class="card-title">Actual vs. Predicted Sale Prices (586 Test Properties)</div>
+        <div class="card-sub">Tighter clustering along the red 45° diagonal indicates higher prediction accuracy.</div>
+        <div class="chart-wrap"><canvas id="scatterChart"></canvas></div>
+      </div>
+
+      <div class="card span-6">
+        <div class="card-title">Top Positive & Negative Price Impact Coefficients</div>
+        <div class="card-sub">Standardised numeric + one-hot categorical effects ($) for the active model.</div>
+        <div class="chart-wrap"><canvas id="coefChart"></canvas></div>
+      </div>
+    </section>
+
+    <h2 class="section-title">Python Notebook Visualisations & Diagnostics</h2>
+    <p class="section-desc">Click any chart generated by <a href="https://github.com/Inzamam18/OIBSIP/blob/main/Inzamam_Level2_Task1/Inzamam_Level2_Task1.ipynb" target="_blank" rel="noopener">Inzamam_Level2_Task1.ipynb</a> to inspect full-screen.</p>
+
+    <section class="gallery-grid">
+      <div class="gallery-card">
+        <img src="assets/01_target_distribution.png" alt="SalePrice Distribution" onclick="openLightbox(this.src)" />
+        <div class="gallery-caption"><strong>Target Variable EDA:</strong> Ames SalePrice ranges $12.8K–$755K (mean $180.8K, median $160.0K, skew 1.74).</div>
+      </div>
+      <div class="gallery-card">
+        <img src="assets/02_correlation_heatmap.png" alt="Correlation Heatmap" onclick="openLightbox(this.src)" />
+        <div class="gallery-caption"><strong>Correlation Heatmap:</strong> Overall Qual (r=0.80), Gr Liv Area (r=0.71), and Garage Cars (r=0.65) lead; House_Age (r=-0.56) is the top negative numeric driver.</div>
+      </div>
+      <div class="gallery-card">
+        <img src="assets/03_diagnostics_actual_residual.png" alt="Actual vs Predicted and Residual Diagnostics" onclick="openLightbox(this.src)" />
+        <div class="gallery-caption"><strong>Actual vs. Predicted & Residuals:</strong> Unbiased residual distribution centered near $0 across the test split.</div>
+      </div>
+      <div class="gallery-card">
+        <img src="assets/05_model_comparison.png" alt="Linear vs Ridge vs Lasso Comparison" onclick="openLightbox(this.src)" />
+        <div class="gallery-caption"><strong>Bonus Regularisation Comparison:</strong> Ridge (alpha=0.46) achieves R²=0.8812 / RMSE=$30,868 vs. OLS R²=0.8810 / Lasso R²=0.8811 (65 active features).</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
+    <img id="lightboxImg" src="" alt="Expanded chart" />
+  </div>
+
+  <script>
+    const M = window.HOUSE_MODEL_DATA;
+    let activeModelKey = 'linear';
+    const charts = {};
+
+    const inArea = document.getElementById('inArea');
+    const inBsmt = document.getElementById('inBsmt');
+    const inQual = document.getElementById('inQual');
+    const inAge = document.getElementById('inAge');
+    const inBeds = document.getElementById('inBeds');
+    const inBath = document.getElementById('inBath');
+    const inGar = document.getElementById('inGar');
+    const inLot = document.getElementById('inLot');
+    const inNeigh = document.getElementById('inNeigh');
+    const inKitch = document.getElementById('inKitch');
+    const inBsmtQ = document.getElementById('inBsmtQ');
+    const inBldg = document.getElementById('inBldg');
+    const inAir = document.getElementById('inAir');
+
+    function populateSelect(el, list, defVal) {
+      list.forEach(v => {
+        const opt = new Option(v, v);
+        if (v === defVal) opt.selected = true;
+        el.add(opt);
+      });
+    }
+    populateSelect(inNeigh, M.ohe_categories['Neighborhood'], 'NAmes');
+    populateSelect(inKitch, M.ohe_categories['Kitchen Qual'], 'TA');
+    populateSelect(inBsmtQ, M.ohe_categories['Bsmt Qual'], 'Gd');
+    populateSelect(inBldg, M.ohe_categories['Bldg Type'], '1Fam');
+    populateSelect(inAir, M.ohe_categories['Central Air'], 'Y');
+
+    Chart.defaults.color = '#cbd5e1';
+    Chart.defaults.borderColor = 'rgba(148,163,184,0.12)';
+
+    function predictPrice() {
+      const area = Number(inArea.value);
+      const bsmt = Number(inBsmt.value);
+      const qual = Number(inQual.value);
+      const age = Number(inAge.value);
+      const beds = Number(inBeds.value);
+      const bath = Number(inBath.value);
+      const gar = Number(inGar.value);
+      const lot = Number(inLot.value);
+
+      document.getElementById('valArea').textContent = area.toLocaleString();
+      document.getElementById('valBsmt').textContent = bsmt.toLocaleString();
+      document.getElementById('valQual').textContent = qual;
+      document.getElementById('valAge').textContent = age;
+      document.getElementById('valBeds').textContent = beds;
+      document.getElementById('valBath').textContent = bath;
+      document.getElementById('valGar').textContent = gar;
+      document.getElementById('valLot').textContent = lot.toLocaleString();
+
+      const numInput = {
+        'Gr Liv Area': area,
+        'Total Bsmt SF': bsmt,
+        'Lot Area': lot,
+        'Lot Frontage': M.num_defaults['Lot Frontage'],
+        'Garage Area': gar * 240,
+        'Overall Qual': qual,
+        'Overall Cond': M.num_defaults['Overall Cond'],
+        'Full Bath': bath,
+        'Bedroom AbvGr': beds,
+        'TotRms AbvGrd': Math.max(beds + 3, Math.round(area / 230)),
+        'Garage Cars': gar,
+        'House_Age': age,
+        'Remod_Age': Math.min(age, M.num_defaults['Remod_Age'])
+      };
+
+      const catInput = {
+        'Neighborhood': inNeigh.value,
+        'MS Zoning': M.cat_defaults['MS Zoning'],
+        'Bldg Type': inBldg.value,
+        'House Style': M.cat_defaults['House Style'],
+        'Exter Qual': M.cat_defaults['Exter Qual'],
+        'Kitchen Qual': inKitch.value,
+        'Bsmt Qual': inBsmtQ.value,
+        'Central Air': inAir.value
+      };
+
+      const vec = [];
+      M.num_cols.forEach((c, i) => {
+        vec.push((numInput[c] - M.scaler_mean[i]) / M.scaler_scale[i]);
+      });
+      M.cat_cols.forEach((c, i) => {
+        const cats = M.ohe_categories[c];
+        const dropIdx = M.ohe_drop_idx[i];
+        const val = catInput[c];
+        cats.forEach((cv, j) => {
+          if (j !== dropIdx) vec.push(val === cv ? 1 : 0);
+        });
+      });
+
+      const mod = M.models[activeModelKey];
+      let pred = mod.intercept;
+      for (let i = 0; i < vec.length; i++) pred += vec[i] * mod.coefs[i];
+      pred = Math.max(20000, pred);
+
+      document.getElementById('predPrice').textContent = '$' + Math.round(pred).toLocaleString();
+      const lo = Math.max(15000, Math.round(pred - mod.rmse));
+      const hi = Math.round(pred + mod.rmse);
+      document.getElementById('predRange').textContent = `±1 Test RMSE Band: $${lo.toLocaleString()} – $${hi.toLocaleString()}`;
+    }
+
+    function renderModelCharts() {
+      const mod = M.models[activeModelKey];
+      document.getElementById('mR2').textContent = mod.r2.toFixed(4);
+      document.getElementById('mRmse').textContent = '$' + mod.rmse.toLocaleString(undefined, {maximumFractionDigits: 0});
+      document.getElementById('mMae').textContent = '$' + mod.mae.toLocaleString(undefined, {maximumFractionDigits: 0});
+      document.getElementById('mMse').textContent = Math.round(mod.mse).toLocaleString();
+
+      // Scatter chart
+      const pts = M.y_test.map((yt, i) => ({ x: yt / 1e3, y: mod.preds[i] / 1e3 }));
+      if (charts.scatter) charts.scatter.destroy();
+      charts.scatter = new Chart(document.getElementById('scatterChart'), {
+        type: 'scatter',
+        data: {
+          datasets: [
+            { label: 'Test Houses ($K)', data: pts, backgroundColor: 'rgba(56,189,248,0.58)', pointRadius: 3.2 },
+            { label: 'Ideal Fit (y = x)', type: 'line', data: [{x: 0, y: 0}, {x: 660, y: 660}], borderColor: '#f87171', borderDash: [6, 4], pointRadius: 0, borderWidth: 2 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          scales: {
+            x: { title: { display: true, text: 'Actual Sale Price ($K)' }, min: 0, max: 660 },
+            y: { title: { display: true, text: 'Predicted Sale Price ($K)' }, min: 0, max: 660 }
+          }
+        }
+      });
+
+      // Top 6 positive + top 6 negative coefficients
+      const pairs = M.feature_names.map((f, i) => ({ f, c: mod.coefs[i] })).sort((a, b) => b.c - a.c);
+      const topShow = [...pairs.slice(0, 6), ...pairs.slice(-6).reverse()];
+      if (charts.coef) charts.coef.destroy();
+      charts.coef = new Chart(document.getElementById('coefChart'), {
+        type: 'bar',
+        data: {
+          labels: topShow.map(p => p.f),
+          datasets: [{
+            label: 'Coefficient ($)',
+            data: topShow.map(p => p.c),
+            backgroundColor: topShow.map(p => p.c >= 0 ? '#34d399' : '#f87171'),
+            borderRadius: 4
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { x: { ticks: { callback: v => '$' + (v / 1000).toFixed(0) + 'K' } } }
+        }
+      });
+
+      predictPrice();
+    }
+
+    function openLightbox(src) {
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightbox').classList.add('open');
+    }
+
+    document.querySelectorAll('.model-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.model-tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeModelKey = btn.dataset.model;
+        renderModelCharts();
+      });
+    });
+
+    [inArea, inBsmt, inQual, inAge, inBeds, inBath, inGar, inLot, inNeigh, inKitch, inBsmtQ, inBldg, inAir]
+      .forEach(el => el.addEventListener('input', predictPrice));
+
+    renderModelCharts();
+  </script>
+</body>
+</html>
