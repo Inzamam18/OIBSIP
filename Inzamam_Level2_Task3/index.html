@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inzamam · Level 2 Task 3 · Fraud Detection Simulator | OIBSIP</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="fraud_data.js"></script>
+  <style>
+    :root {
+      --bg: #0b1120; --surface: #111827; --surface-2: #1e293b; --border: #263248;
+      --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8; --accent2: #818cf8;
+      --green: #34d399; --red: #f87171; --amber: #fbbf24;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #31102f 0%, var(--bg) 48%);
+      color: var(--text); line-height: 1.55; min-height: 100vh;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1320px; margin: 0 auto; padding: 24px 20px 64px; }
+
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 22px;
+    }
+    .badge {
+      display: inline-block; font-size: 12px; font-weight: 600; letter-spacing: 0.04em;
+      padding: 4px 10px; border-radius: 999px; background: rgba(248,113,113,0.16);
+      color: var(--red); border: 1px solid rgba(248,113,113,0.35); margin-bottom: 8px;
+    }
+    h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 0.94rem; margin-top: 4px; }
+    .nav-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px;
+      border-radius: 8px; font-size: 0.875rem; font-weight: 600; cursor: pointer;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    }
+    .btn:hover { border-color: var(--accent); text-decoration: none; }
+    .btn-primary { background: linear-gradient(135deg, #0284c7, #4f46e5); border-color: transparent; }
+
+    /* Control Bar */
+    .control-bar {
+      display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px 20px; margin-bottom: 22px; align-items: center;
+    }
+    .model-tabs { display: flex; flex-wrap: wrap; gap: 6px; background: var(--surface-2); padding: 5px; border-radius: 10px; border: 1px solid var(--border); }
+    .model-tab {
+      flex: 1; min-width: 130px; padding: 9px 10px; border: none; border-radius: 7px; font-size: 0.82rem;
+      font-weight: 700; cursor: pointer; background: transparent; color: var(--muted);
+    }
+    .model-tab.active { background: var(--accent); color: #0b1120; }
+    .thr-box label { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
+    .thr-box label span { color: var(--amber); font-size: 1rem; }
+    .thr-box input[type="range"] { width: 100%; accent-color: var(--amber); cursor: pointer; }
+
+    /* KPIs + Confusion Matrix */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; position: relative; overflow: hidden; }
+    .kpi-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--red), var(--accent)); }
+    .kpi-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 1.7rem; font-weight: 700; margin: 4px 0; }
+    .kpi-note { font-size: 0.8rem; color: var(--muted); }
+
+    /* Confusion Matrix Grid */
+    .cm-layout { display: grid; grid-template-columns: 1fr 1.6fr; gap: 18px; margin-bottom: 24px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+    .card-title { font-size: 1.02rem; font-weight: 700; margin-bottom: 4px; }
+    .card-sub { font-size: 0.82rem; color: var(--muted); margin-bottom: 14px; }
+    .cm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .cm-cell { border-radius: 10px; padding: 16px; text-align: center; border: 1px solid var(--border); }
+    .cm-cell.tp { background: rgba(52,211,153,0.14); border-color: rgba(52,211,153,0.4); }
+    .cm-cell.fn { background: rgba(248,113,113,0.16); border-color: rgba(248,113,113,0.45); }
+    .cm-cell.fp { background: rgba(251,191,36,0.14); border-color: rgba(251,191,36,0.4); }
+    .cm-cell.tn { background: rgba(56,189,248,0.10); border-color: rgba(56,189,248,0.3); }
+    .cm-num { font-size: 1.65rem; font-weight: 800; }
+    .cm-lbl { font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-top: 3px; }
+
+    .charts-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 18px; margin-bottom: 32px; }
+    .span-6 { grid-column: span 6; }
+    .chart-wrap { position: relative; height: 300px; }
+
+    .section-title { font-size: 1.3rem; font-weight: 700; margin: 30px 0 8px; }
+    .section-desc { color: var(--muted); font-size: 0.92rem; margin-bottom: 16px; }
+
+    .scale-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 32px; }
+    .scale-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; border-left: 4px solid var(--accent); }
+    .scale-card h3 { font-size: 0.98rem; margin-bottom: 6px; }
+    .scale-card p { font-size: 0.86rem; color: var(--muted); }
+
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 18px; }
+    .gallery-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .gallery-card img { width: 100%; border-radius: 8px; background: #fff; cursor: zoom-in; border: 1px solid var(--border); }
+    .gallery-caption { font-size: 0.86rem; color: var(--muted); }
+    .gallery-caption strong { color: var(--text); }
+
+    .lightbox { display: none; position: fixed; inset: 0; background: rgba(2,6,23,0.92); z-index: 999; align-items: center; justify-content: center; padding: 24px; }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 95vw; max-height: 90vh; border-radius: 10px; background: #fff; }
+
+    @media (max-width: 960px) {
+      .control-bar, .cm-layout { grid-template-columns: 1fr; }
+      .span-6 { grid-column: span 12; }
+      .gallery-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div>
+        <span class="badge">OIBSIP · Level 2 · Task 3</span>
+        <h1>Credit Card Fraud Detection & Threshold Simulator</h1>
+        <p class="subtitle">Addressing 578:1 class imbalance (284,807 transactions, 0.173% fraud) with SMOTE, Logistic Regression & Random Forest · By Inzamam</p>
+      </div>
+      <div class="nav-actions">
+        <a class="btn" href="../index.html">← All Tasks</a>
+        <a class="btn" href="https://github.com/Inzamam18/OIBSIP/blob/main/Inzamam_Level2_Task3/Inzamam_Level2_Task3.ipynb" target="_blank" rel="noopener">View Notebook (.ipynb)</a>
+        <a class="btn btn-primary" href="https://github.com/Inzamam18/OIBSIP" target="_blank" rel="noopener">GitHub Repo</a>
+      </div>
+    </header>
+
+    <!-- Model + Threshold Controls -->
+    <section class="control-bar">
+      <div>
+        <div style="font-size:12px; color:var(--muted); font-weight:600; text-transform:uppercase; margin-bottom:7px;">Select Trained Model</div>
+        <div class="model-tabs">
+          <button class="model-tab" data-model="baseline_lr" type="button">Baseline LR</button>
+          <button class="model-tab" data-model="smote_lr" type="button">SMOTE + LR</button>
+          <button class="model-tab" data-model="balanced_rf" type="button">Balanced RF</button>
+          <button class="model-tab active" data-model="smote_rf" type="button">SMOTE + RF</button>
+        </div>
+      </div>
+
+      <div class="thr-box">
+        <label>Decision Threshold (Recall vs. Precision Trade-off) <span id="thrVal">0.50</span></label>
+        <input type="range" id="thrSlider" min="0.10" max="0.90" step="0.05" value="0.50" />
+      </div>
+    </section>
+
+    <!-- Live Metrics -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Recall (Frauds Caught)</div>
+        <div class="kpi-value" id="kRecall" style="color:var(--green);">—</div>
+        <div class="kpi-note" id="kRecallNote">— of 98 test frauds</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Precision (Alert Quality)</div>
+        <div class="kpi-value" id="kPrec" style="color:var(--accent);">—</div>
+        <div class="kpi-note" id="kPrecNote">— false alarms</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">F1-Score</div>
+        <div class="kpi-value" id="kF1">—</div>
+        <div class="kpi-note">Harmonic mean of P & R</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">AUC-ROC / PR-AUC</div>
+        <div class="kpi-value" id="kAuc" style="font-size:1.45rem;">—</div>
+        <div class="kpi-note">Threshold-independent</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Accuracy (Misleading!)</div>
+        <div class="kpi-value" id="kAcc" style="color:var(--muted);">—</div>
+        <div class="kpi-note">Dummy all-0 gets 99.83%</div>
+      </div>
+    </section>
+
+    <!-- Live Confusion Matrix + ROC Curve -->
+    <section class="cm-layout">
+      <div class="card">
+        <div class="card-title">Live Test Confusion Matrix (56,962 Rows)</div>
+        <div class="card-sub">Adjust the threshold slider above to inspect caught frauds vs. false alarms.</div>
+        <div class="cm-grid">
+          <div class="cm-cell tp">
+            <div class="cm-num" id="cmTp" style="color:var(--green);">—</div>
+            <div class="cm-lbl">True Positive (Frauds Caught)</div>
+          </div>
+          <div class="cm-cell fn">
+            <div class="cm-num" id="cmFn" style="color:var(--red);">—</div>
+            <div class="cm-lbl">False Negative (Frauds Missed)</div>
+          </div>
+          <div class="cm-cell fp">
+            <div class="cm-num" id="cmFp" style="color:var(--amber);">—</div>
+            <div class="cm-lbl">False Positive (False Alarms)</div>
+          </div>
+          <div class="cm-cell tn">
+            <div class="cm-num" id="cmTn" style="color:var(--accent);">—</div>
+            <div class="cm-lbl">True Negative (Legit Cleared)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">AUC-ROC Curve Comparison (All 4 Models)</div>
+        <div class="card-sub">SMOTE + Random Forest achieves the highest discrimination (AUC = 0.9817, PR-AUC = 0.8691).</div>
+        <div class="chart-wrap" style="height:260px;"><canvas id="rocChart"></canvas></div>
+      </div>
+    </section>
+
+    <!-- Hourly Fraud Rate & Feature Importances -->
+    <section class="charts-grid">
+      <div class="card span-6">
+        <div class="card-title">Time-of-Day Fraud Rate (%) Across 24 Hours</div>
+        <div class="card-sub">Fraud rate surges 10× at 02:00 AM (1.713%) vs. 0.173% global average.</div>
+        <div class="chart-wrap"><canvas id="hourChart"></canvas></div>
+      </div>
+
+      <div class="card span-6">
+        <div class="card-title">Top 10 Fraud Predictors (SMOTE + Random Forest)</div>
+        <div class="card-sub">PCA components V14, V10, V12, V17, and V11 dominate fraud detection.</div>
+        <div class="chart-wrap"><canvas id="impChart"></canvas></div>
+      </div>
+    </section>
+
+    <h2 class="section-title">Production Scalability: 1 Million Transactions / Hour (~278 TPS avg, 2,800 TPS peak)</h2>
+    <p class="section-desc">Designed to keep p99 checkout latency under 50 ms without running SMOTE at inference time.</p>
+    <section class="scale-grid">
+      <div class="scale-card">
+        <h3>1. Offline SMOTE + Online Scoring</h3>
+        <p><code>SMOTE</code> runs only in scheduled offline training pipelines; checkout executes a fast stateless forward pass in under 3 ms.</p>
+      </div>
+      <div class="scale-card">
+        <h3>2. Two-Stage Cascade</h3>
+        <p>Tier-1 rules + Logistic Regression filters ~95% of safe traffic in &lt;2 ms; Tier-2 ONNX/Treelite Random Forest scores high-risk edge cases.</p>
+      </div>
+      <div class="scale-card">
+        <h3>3. Streaming Feature Store</h3>
+        <p>Kafka + Apache Flink compute rolling card velocity features incrementally into Redis (&lt;1 ms lookup) instead of slow SQL joins.</p>
+      </div>
+      <div class="scale-card">
+        <h3>4. Dynamic Risk Actions & Drift</h3>
+        <p>Score bands route automatically: Approve (&lt;0.30), 2FA Step-Up (0.30–0.75), Block + Ops Queue (&gt;0.75), with PSI drift alerts.</p>
+      </div>
+    </section>
+
+    <h2 class="section-title">Python Notebook Visualisations</h2>
+    <p class="section-desc">Click any chart from <a href="https://github.com/Inzamam18/OIBSIP/blob/main/Inzamam_Level2_Task3/Inzamam_Level2_Task3.ipynb" target="_blank" rel="noopener">Inzamam_Level2_Task3.ipynb</a> to enlarge.</p>
+    <section class="gallery-grid">
+      <div class="gallery-card">
+        <img src="assets/01_class_imbalance.png" alt="Class Imbalance" onclick="openLightbox(this.src)" />
+        <div class="gallery-caption"><strong>Class Imbalance:</strong> 284,315 legitimate (99.827%) vs. 492 fraudulent (0.173%) — a 577.9 : 1 skew.</div>
+      </div>
+      <div class="gallery-card">
+        <img src="assets/02_amount_and_time_eda.png" alt="Amount and Time EDA" onclick="openLightbox(this.src)" />
+        <div class="gallery-caption"><strong>Amount & Time EDA:</strong> Fraud has higher mean ($122 vs $88) but lower median ($9.25 vs $22) and peaks at 02:00 AM (1.71%).</div>
+      </div>
+      <div class="gallery-card">
+        <img src="assets/03_roc_and_pr_curves.png" alt="ROC and PR Curves" onclick="openLightbox(this.src)" />
+        <div class="gallery-caption"><strong>ROC & Precision–Recall Curves:</strong> SMOTE + Random Forest dominates PR-AUC (0.8691) and AUC-ROC (0.9817).</div>
+      </div>
+      <div class="gallery-card">
+        <img src="assets/04_confusion_matrices.png" alt="Confusion Matrices" onclick="openLightbox(this.src)" />
+        <div class="gallery-caption"><strong>Confusion Matrices:</strong> Baseline LR misses 35/98 frauds; SMOTE + LR catches 87/98 (349 FP); SMOTE + RF catches 85/98 (30 FP).</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
+    <img id="lightboxImg" src="" alt="Expanded chart" />
+  </div>
+
+  <script>
+    const F = window.FRAUD_DASHBOARD_DATA;
+    let activeModel = 'smote_rf';
+    const thrSlider = document.getElementById('thrSlider');
+
+    Chart.defaults.color = '#cbd5e1';
+    Chart.defaults.borderColor = 'rgba(148,163,184,0.12)';
+
+    function updateKPIs() {
+      const m = F.models[activeModel];
+      const thrKey = Number(thrSlider.value).toFixed(2);
+      document.getElementById('thrVal').textContent = thrKey;
+      const t = m.thresholds[thrKey];
+
+      document.getElementById('kRecall').textContent = (t.recall * 100).toFixed(2) + '%';
+      document.getElementById('kRecallNote').textContent = `${t.tp} of ${F.meta.test_frauds} test frauds caught`;
+      document.getElementById('kPrec').textContent = (t.precision * 100).toFixed(2) + '%';
+      document.getElementById('kPrecNote').textContent = `${t.fp.toLocaleString()} false alarms`;
+      document.getElementById('kF1').textContent = t.f1.toFixed(4);
+      document.getElementById('kAuc').textContent = `${m.auc_roc.toFixed(4)} / ${m.pr_auc.toFixed(4)}`;
+      document.getElementById('kAcc').textContent = (t.accuracy * 100).toFixed(2) + '%';
+
+      document.getElementById('cmTp').textContent = t.tp.toLocaleString();
+      document.getElementById('cmFn').textContent = t.fn.toLocaleString();
+      document.getElementById('cmFp').textContent = t.fp.toLocaleString();
+      document.getElementById('cmTn').textContent = t.tn.toLocaleString();
+    }
+
+    // ROC Curve Chart
+    const rocColors = { baseline_lr: '#94a3b8', smote_lr: '#38bdf8', balanced_rf: '#34d399', smote_rf: '#f87171' };
+    new Chart(document.getElementById('rocChart'), {
+      type: 'line',
+      data: {
+        datasets: Object.entries(F.models).map(([k, m]) => ({
+          label: `${m.label} (${m.auc_roc.toFixed(4)})`,
+          data: m.roc_curve,
+          borderColor: rocColors[k],
+          borderWidth: k === 'smote_rf' ? 2.8 : 2,
+          pointRadius: 0,
+          tension: 0.1
+        }))
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        scales: {
+          x: { type: 'linear', min: 0, max: 1, title: { display: true, text: 'False Positive Rate' } },
+          y: { min: 0, max: 1, title: { display: true, text: 'True Positive Rate (Recall)' } }
+        },
+        plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
+      }
+    });
+
+    // Hourly Fraud Rate Chart
+    new Chart(document.getElementById('hourChart'), {
+      type: 'line',
+      data: {
+        labels: F.hourly.map(h => String(h.Hour).padStart(2, '0') + ':00'),
+        datasets: [{
+          label: 'Fraud Rate (%)',
+          data: F.hourly.map(h => h.fraud_rate),
+          borderColor: '#f87171',
+          backgroundColor: 'rgba(248,113,113,0.16)',
+          fill: true, tension: 0.25, pointRadius: 3.5
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { title: { display: true, text: 'Fraud Rate (%)' } } }
+      }
+    });
+
+    // Feature Importance Chart
+    new Chart(document.getElementById('impChart'), {
+      type: 'bar',
+      data: {
+        labels: F.feature_importance.map(f => f.feature),
+        datasets: [{
+          label: 'Importance',
+          data: F.feature_importance.map(f => f.importance),
+          backgroundColor: '#34d399',
+          borderRadius: 5
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } }
+      }
+    });
+
+    function openLightbox(src) {
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightbox').classList.add('open');
+    }
+
+    document.querySelectorAll('.model-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.model-tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeModel = btn.dataset.model;
+        updateKPIs();
+      });
+    });
+    thrSlider.addEventListener('input', updateKPIs);
+
+    updateKPIs();
+  </script>
+</body>
+</html>
