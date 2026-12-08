@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inzamam · Level 2 Task 5 · Autocomplete & Autocorrect NLP | OIBSIP</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="nlp_data.js"></script>
+  <style>
+    :root {
+      --bg: #0b1120; --surface: #111827; --surface-2: #1e293b; --border: #263248;
+      --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8; --accent2: #818cf8;
+      --green: #34d399; --red: #f87171; --amber: #fbbf24;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #1e1b4b 0%, var(--bg) 48%);
+      color: var(--text); line-height: 1.55; min-height: 100vh;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1320px; margin: 0 auto; padding: 24px 20px 64px; }
+
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 22px;
+    }
+    .badge {
+      display: inline-block; font-size: 12px; font-weight: 600; letter-spacing: 0.04em;
+      padding: 4px 10px; border-radius: 999px; background: rgba(56,189,248,0.16);
+      color: var(--accent); border: 1px solid rgba(56,189,248,0.35); margin-bottom: 8px;
+    }
+    h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 0.94rem; margin-top: 4px; }
+    .nav-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px;
+      border-radius: 8px; font-size: 0.875rem; font-weight: 600; cursor: pointer;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    }
+    .btn:hover { border-color: var(--accent); text-decoration: none; }
+    .btn-primary { background: linear-gradient(135deg, #0284c7, #4f46e5); border-color: transparent; }
+
+    /* Live NLP Playground */
+    .playground { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 24px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+    .card-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 4px; }
+    .card-sub { font-size: 0.82rem; color: var(--muted); margin-bottom: 14px; }
+    .nlp-input {
+      width: 100%; background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 14px; font-size: 1rem; outline: none; margin-bottom: 12px;
+    }
+    .nlp-input:focus { border-color: var(--accent); }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .chip {
+      padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 700;
+      background: rgba(56,189,248,0.16); color: var(--accent); border: 1px solid rgba(56,189,248,0.35);
+      cursor: pointer;
+    }
+    .chip:hover { background: var(--accent); color: #0b1120; }
+    .chip.preset { background: var(--surface-2); color: var(--muted); border-color: var(--border); font-weight: 600; font-size: 0.78rem; }
+    .chip.preset:hover { color: var(--text); border-color: var(--accent); background: var(--surface-2); }
+    .chip.fix { background: rgba(52,211,153,0.16); color: var(--green); border-color: rgba(52,211,153,0.4); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 24px; }
+    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; position: relative; overflow: hidden; }
+    .kpi-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--accent), var(--green)); }
+    .kpi-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 1.7rem; font-weight: 700; margin: 4px 0; }
+    .kpi-note { font-size: 0.8rem; color: var(--muted); }
+
+    .charts-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 18px; margin-bottom: 30px; }
+    .span-6 { grid-column: span 6; }
+    .chart-wrap { position: relative; height: 320px; }
+
+    .section-title { font-size: 1.3rem; font-weight: 700; margin: 30px 0 8px; }
+    .section-desc { color: var(--muted); font-size: 0.92rem; margin-bottom: 16px; }
+
+    .lim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 32px; }
+    .lim-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; border-left: 4px solid var(--accent2); }
+    .lim-card h3 { font-size: 0.98rem; margin-bottom: 6px; }
+    .lim-card p { font-size: 0.86rem; color: var(--muted); }
+
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 18px; }
+    .gallery-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .gallery-card img { width: 100%; border-radius: 8px; background: #fff; cursor: zoom-in; border: 1px solid var(--border); }
+    .gallery-caption { font-size: 0.86rem; color: var(--muted); }
+    .gallery-caption strong { color: var(--text); }
+
+    .lightbox { display: none; position: fixed; inset: 0; background: rgba(2,6,23,0.92); z-index: 999; align-items: center; justify-content: center; padding: 24px; }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 95vw; max-height: 90vh; border-radius: 10px; background: #fff; }
+
+    @media (max-width: 960px) {
+      .playground { grid-template-columns: 1fr; }
+      .span-6 { grid-column: span 12; }
+      .gallery-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div>
+        <span class="badge">OIBSIP · Level 2 · Task 5</span>
+        <h1>Autocomplete & Autocorrect Data Analytics (NLP)</h1>
+        <p class="subtitle">N-gram Prediction (Bigram vs. Trigram+Backoff) & Edit-Distance Spelling Correction on 395,997 Gutenberg Tokens · By Inzamam</p>
+      </div>
+      <div class="nav-actions">
+        <a class="btn" href="../index.html">← All Tasks</a>
+        <a class="btn" href="https://github.com/Inzamam18/OIBSIP/blob/main/Inzamam_Level2_Task5/Inzamam_Level2_Task5.ipynb" target="_blank" rel="noopener">View Notebook (.ipynb)</a>
+        <a class="btn btn-primary" href="https://github.com/Inzamam18/OIBSIP" target="_blank" rel="noopener">GitHub Repo</a>
+      </div>
+    </header>
+
+    <!-- Live Interactive NLP Playground -->
+    <section class="playground">
+      <div class="card">
+        <div class="card-title">Live N-Gram Autocomplete Playground</div>
+        <div class="card-sub">Type any prefix (e.g., <code>sherlock</code>, <code>it is</code>, <code>do not</code>) and click a prediction chip to append it live.</div>
+        <input id="acInput" class="nlp-input" type="text" value="sherlock" placeholder="Type a word or 2-word prefix..." />
+        <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Top-3 Trigram + Backoff Predictions:</div>
+        <div id="acPreds" class="chips"></div>
+        <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Try Preset Prefixes:</div>
+        <div class="chips">
+          <button class="chip preset" onclick="setAc('sherlock')">sherlock</button>
+          <button class="chip preset" onclick="setAc('mr')">mr</button>
+          <button class="chip preset" onclick="setAc('it is')">it is</button>
+          <button class="chip preset" onclick="setAc('there was')">there was</button>
+          <button class="chip preset" onclick="setAc('do not')">do not</button>
+          <button class="chip preset" onclick="setAc('out of')">out of</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Live Levenshtein Autocorrect Playground</div>
+        <div class="card-sub">Type a misspelled word — runs real-time 1-edit & 2-edit Levenshtein candidate ranking against the corpus vocabulary.</div>
+        <input id="spellInput" class="nlp-input" type="text" value="shrelock" placeholder="Type a misspelled word..." />
+        <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Top Corpus-Ranked Corrections:</div>
+        <div id="spellOut" class="chips"></div>
+        <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Try Sample Typos:</div>
+        <div class="chips">
+          <button class="chip preset" onclick="setSpell('shrelock')">shrelock</button>
+          <button class="chip preset" onclick="setSpell('detecitve')">detecitve</button>
+          <button class="chip preset" onclick="setSpell('prejudise')">prejudise</button>
+          <button class="chip preset" onclick="setSpell('marraige')">marraige</button>
+          <button class="chip preset" onclick="setSpell('vamprie')">vamprie</button>
+          <button class="chip preset" onclick="setSpell('definately')">definately</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Corpus Size</div>
+        <div class="kpi-value">395,997</div>
+        <div class="kpi-note">21,485 sentences · 15,663 unique words</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Trigram Top-3 Recall</div>
+        <div class="kpi-value" style="color:var(--accent);">23.53%</div>
+        <div class="kpi-note">vs. 21.90% Bigram (+16.2% Top-1 gain)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Autocorrect Accuracy</div>
+        <div class="kpi-value" style="color:var(--green);">97.8%</div>
+        <div class="kpi-note">44/45 overall · 29/30 typos fixed</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Autocorrect P / R</div>
+        <div class="kpi-value">1.00 / 0.97</div>
+        <div class="kpi-note">0 valid words over-corrected</div>
+      </div>
+    </section>
+
+    <section class="charts-grid">
+      <div class="card span-6">
+        <div class="card-title">Top 20 Most Frequent Content Words (No Stopwords)</div>
+        <div class="card-sub">Extracted using NLTK word_tokenize & FreqDist across 175,237 content tokens.</div>
+        <div class="chart-wrap"><canvas id="top20Chart"></canvas></div>
+      </div>
+
+      <div class="card span-6">
+        <div class="card-title">Autocorrect Algorithm Comparison (%)</div>
+        <div class="card-sub">Custom Levenshtein & pyspellchecker tie at 96.7% typo accuracy (0–2 ms) vs. Jaro-Winkler 90.0% (3.16s).</div>
+        <div class="chart-wrap"><canvas id="compChart"></canvas></div>
+      </div>
+    </section>
+
+    <h2 class="section-title">Limitations vs. Production Keyboards (Google Keyboard / Gboard)</h2>
+    <p class="section-desc">Why production mobile keyboards require neural LMs, spatial tap geometry, and federated learning.</p>
+    <section class="lim-grid">
+      <div class="lim-card">
+        <h3>1. Short Context vs. Neural LMs</h3>
+        <p>Trigrams only see 2 prior words and suffer sparsity; Gboard uses quantized on-device Transformer/LSTM models for full-sentence semantics.</p>
+      </div>
+      <div class="lim-card">
+        <h3>2. Spatial Tap & Swipe Geometry</h3>
+        <p>Levenshtein penalizes all key swaps equally; production keyboards weight adjacent QWERTY key coordinates and swipe trajectories.</p>
+      </div>
+      <div class="lim-card">
+        <h3>3. OOV & Subword Tokenisation</h3>
+        <p>Closed 15.6K vocabulary misses slang and names; Gboard uses WordPiece/BPE subwords and dynamic contact dictionaries.</p>
+      </div>
+      <div class="lim-card">
+        <h3>4. Personalization & Privacy</h3>
+        <p>Static literary frequencies don't adapt to user tone; Gboard trains privately on-device via Federated Learning.</p>
+      </div>
+    </section>
+
+    <h2 class="section-title">Python Notebook Visualisations</h2>
+    <p class="section-desc">Click any chart from <a href="https://github.com/Inzamam18/OIBSIP/blob/main/Inzamam_Level2_Task5/Inzamam_Level2_Task5.ipynb" target="_blank" rel="noopener">Inzamam_Level2_Task5.ipynb</a> to enlarge.</p>
+    <section class="gallery-grid">
+      <div class="gallery-card">
+        <img src="assets/01_top20_frequent_words.png" alt="Top 20 Frequent Words" onclick="openLightbox(this.src)" />
+        <div class="gallery-caption"><strong>Top 20 Content Words:</strong> "said" (1,462), "could" (1,309), "would" (1,244), "mr" (1,187), and "one" (1,172) lead.</div>
+      </div>
+      <div class="gallery-card">
+        <img src="assets/02_autocorrect_confusion_matrices.png" alt="Autocorrect Confusion Matrices" onclick="openLightbox(this.src)" />
+        <div class="gallery-caption"><strong>Before vs. After Confusion Matrices:</strong> Clean rate jumps from 33.3% (15/45) before correction to 97.8% (44/45) after Custom Levenshtein / pyspellchecker.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
+    <img id="lightboxImg" src="" alt="Expanded chart" />
+  </div>
+
+  <script>
+    const N = window.NLP_DASHBOARD_DATA;
+    const acInput = document.getElementById('acInput');
+    const acPreds = document.getElementById('acPreds');
+    const spellInput = document.getElementById('spellInput');
+    const spellOut = document.getElementById('spellOut');
+
+    function updateAc() {
+      const toks = acInput.value.toLowerCase().replace(/[^a-z\s]/g, '').trim().split(/\s+/).filter(Boolean);
+      let preds = [];
+      if (toks.length >= 2) {
+        const key2 = toks[toks.length - 2] + ' ' + toks[toks.length - 1];
+        preds = [...(N.trigrams[key2] || [])];
+      }
+      if (preds.length < 3 && toks.length >= 1) {
+        const bi = N.bigrams[toks[toks.length - 1]] || [];
+        for (const w of bi) {
+          if (!preds.includes(w)) preds.push(w);
+          if (preds.length === 3) break;
+        }
+      }
+      if (!preds.length) preds = ['the', 'and', 'of'];
+      acPreds.innerHTML = preds.map(w => `<button class="chip" onclick="appendWord('${w}')">${w}</button>`).join('');
+    }
+    function appendWord(w) { acInput.value = acInput.value.trim() + ' ' + w; updateAc(); }
+    function setAc(p) { acInput.value = p; updateAc(); }
+
+    const alpha = 'abcdefghijklmnopqrstuvwxyz';
+    function edits1(word) {
+      const out = new Set();
+      for (let i = 0; i <= word.length; i++) {
+        const L = word.slice(0, i), R = word.slice(i);
+        if (R) out.add(L + R.slice(1));
+        if (R.length > 1) out.add(L + R[1] + R[0] + R.slice(2));
+        if (R) for (const c of alpha) out.add(L + c + R.slice(1));
+        for (const c of alpha) out.add(L + c + R);
+      }
+      return out;
+    }
+    function updateSpell() {
+      const w = spellInput.value.toLowerCase().replace(/[^a-z]/g, '');
+      if (!w) { spellOut.innerHTML = ''; return; }
+      if (N.vocab[w]) {
+        spellOut.innerHTML = `<span class="chip fix">${w} (Valid · freq ${N.vocab[w]})</span>`;
+        return;
+      }
+      const e1 = edits1(w);
+      let cands = [...e1].filter(x => N.vocab[x]);
+      if (!cands.length) {
+        const e2Set = new Set();
+        for (const mid of e1) {
+          for (const c of edits1(mid)) {
+            if (N.vocab[c]) e2Set.add(c);
+          }
+          if (e2Set.size >= 8) break;
+        }
+        cands = [...e2Set];
+      }
+      cands.sort((a, b) => (N.vocab[b] || 0) - (N.vocab[a] || 0));
+      const top = cands.slice(0, 3);
+      spellOut.innerHTML = top.length
+        ? top.map(c => `<button class="chip fix" onclick="setSpell('${c}')">${c} (freq ${N.vocab[c]})</button>`).join('')
+        : `<span class="chip">No close match in top 4.5K vocab</span>`;
+    }
+    function setSpell(w) { spellInput.value = w; updateSpell(); }
+
+    acInput.addEventListener('input', updateAc);
+    spellInput.addEventListener('input', updateSpell);
+    updateAc();
+    updateSpell();
+
+    Chart.defaults.color = '#cbd5e1';
+    Chart.defaults.borderColor = 'rgba(148,163,184,0.12)';
+
+    new Chart(document.getElementById('top20Chart'), {
+      type: 'bar',
+      data: {
+        labels: N.top20.map(d => d.word),
+        datasets: [{ label: 'Frequency', data: N.top20.map(d => d.count), backgroundColor: '#38bdf8', borderRadius: 4 }]
+      },
+      options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+    });
+
+    new Chart(document.getElementById('compChart'), {
+      type: 'bar',
+      data: {
+        labels: N.autocorrect_eval.map(d => d.model),
+        datasets: [
+          { label: 'Misspelled Accuracy (%)', data: N.autocorrect_eval.map(d => d.mis_acc), backgroundColor: '#34d399', borderRadius: 5 },
+          { label: 'Overall Accuracy (%)', data: N.autocorrect_eval.map(d => d.all_acc), backgroundColor: '#818cf8', borderRadius: 5 }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        scales: { y: { min: 80, max: 100 } },
+        plugins: { legend: { position: 'bottom' } }
+      }
+    });
+
+    function openLightbox(src) {
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightbox').classList.add('open');
+    }
+  </script>
+</body>
+</html>
