@@ -16,16 +16,16 @@ OIBSIP/
 ├── index.html                             # Live Portfolio Hub (GitHub Pages)
 ├── README.md                              # Master repository overview
 ├── .gitignore
-├── Inzamam_Level1_Task1/                  # Level 1 · Task 1: EDA on Retail Sales Data
-│   ├── Inzamam_Level1_Task1.ipynb
+├── DataAnalytics-Level1_Task1-Retail_Sales_EDA/                  # Level 1 · Task 1: EDA on Retail Sales Data
+│   ├── DataAnalytics-Level1_Task1-Retail_Sales_EDA.ipynb
 │   ├── index.html                         # Interactive Retail Sales EDA Dashboard
 │   ├── dashboard_data.js
 │   ├── README.md
 │   ├── requirements.txt
 │   ├── data/customer_shopping_data.csv
 │   └── assets/
-├── Inzamam_Level1_Task3/                  # Level 1 · Task 3: Cleaning Data
-│   ├── Inzamam_Level1_Task3.ipynb
+├── DataAnalytics-Level1_Task3-Data_Cleaning/                  # Level 1 · Task 3: Cleaning Data
+│   ├── DataAnalytics-Level1_Task3-Data_Cleaning.ipynb
 │   ├── index.html                         # Interactive Before/After Data Quality Scorecard
 │   ├── dashboard_data.js
 │   ├── README.md
@@ -34,24 +34,24 @@ OIBSIP/
 │   │   ├── layoffs_raw.csv
 │   │   └── layoffs_cleaned.csv
 │   └── assets/
-└── Inzamam_Level2_Task1/                  # Level 2 · Task 1: Predicting House Prices
-│   ├── Inzamam_Level2_Task1.ipynb
+└── DataAnalytics-Level2_Task1-House_Price_Prediction/                  # Level 2 · Task 1: Predicting House Prices
+│   ├── DataAnalytics-Level2_Task1-House_Price_Prediction.ipynb
 │   ├── index.html                         # Live House Price Predictor & Diagnostics UI
 │   ├── model_data.js
 │   ├── README.md
 │   ├── requirements.txt
 │   ├── data/ames_housing.csv
 │   └── assets/
-└── Inzamam_Level2_Task3/                  # Level 2 · Task 3: Credit Card Fraud Detection
-    ├── Inzamam_Level2_Task3.ipynb
+└── DataAnalytics-Level2_Task3-Credit_Card_Fraud_Detection/                  # Level 2 · Task 3: Credit Card Fraud Detection
+    ├── DataAnalytics-Level2_Task3-Credit_Card_Fraud_Detection.ipynb
     ├── index.html                         # Interactive Fraud Threshold Simulator & ROC UI
     ├── fraud_data.js
     ├── README.md
     ├── requirements.txt
     ├── data/creditcard.csv.gz
     └── assets/
-└── Inzamam_Level2_Task4/                  # Level 2 · Task 4: Android App Market Analysis
-    ├── Inzamam_Level2_Task4.ipynb
+└── DataAnalytics-Level2_Task4-Android_App_Market_Analysis/                  # Level 2 · Task 4: Android App Market Analysis
+    ├── DataAnalytics-Level2_Task4-Android_App_Market_Analysis.ipynb
     ├── index.html                         # Interactive Play Store & Plotly Opportunity UI
     ├── playstore_data.js
     ├── README.md
@@ -60,8 +60,8 @@ OIBSIP/
     │   ├── googleplaystore.csv
     │   └── googleplaystore_user_reviews.csv
     └── assets/
-└── Inzamam_Level2_Task5/                  # Level 2 · Task 5: Autocomplete & Autocorrect NLP
-    ├── Inzamam_Level2_Task5.ipynb
+└── DataAnalytics-Level2_Task5-Autocomplete_Autocorrect_NLP/                  # Level 2 · Task 5: Autocomplete & Autocorrect NLP
+    ├── DataAnalytics-Level2_Task5-Autocomplete_Autocorrect_NLP.ipynb
     ├── index.html                         # Live Autocomplete & Autocorrect Playground
     ├── nlp_data.js
     ├── README.md
@@ -76,12 +76,12 @@ OIBSIP/
 
 | Level & Task | Title | Tools & Stack | Notebook | Live Interactive Demo |
 | :--- | :--- | :--- | :--- | :--- |
-| **Level 1 · Task 1** | **EDA on Retail Sales Data** | Python, pandas, matplotlib, seaborn, Jupyter, Chart.js | [Inzamam_Level1_Task1.ipynb](Inzamam_Level1_Task1/Inzamam_Level1_Task1.ipynb) | [Live Dashboard](https://inzamam18.github.io/OIBSIP/Inzamam_Level1_Task1/) |
-| **Level 1 · Task 3** | **Cleaning Data (Global Layoffs)** | Python, pandas, numpy, matplotlib, seaborn, Jupyter, Chart.js | [Inzamam_Level1_Task3.ipynb](Inzamam_Level1_Task3/Inzamam_Level1_Task3.ipynb) | [Live Dashboard](https://inzamam18.github.io/OIBSIP/Inzamam_Level1_Task3/) |
-| **Level 2 · Task 1** | **Predicting House Prices (Linear Regression)** | Python, pandas, scikit-learn, matplotlib, seaborn, Jupyter, Chart.js | [Inzamam_Level2_Task1.ipynb](Inzamam_Level2_Task1/Inzamam_Level2_Task1.ipynb) | [Live Predictor](https://inzamam18.github.io/OIBSIP/Inzamam_Level2_Task1/) |
-| **Level 2 · Task 3** | **Credit Card Fraud Detection** | Python, pandas, scikit-learn, imbalanced-learn (SMOTE), matplotlib, seaborn, Chart.js | [Inzamam_Level2_Task3.ipynb](Inzamam_Level2_Task3/Inzamam_Level2_Task3.ipynb) | [Live Simulator](https://inzamam18.github.io/OIBSIP/Inzamam_Level2_Task3/) |
-| **Level 2 · Task 4** | **Android App Market (Google Play Store)** | Python, pandas, numpy, matplotlib, seaborn, VADER, Plotly, Chart.js | [Inzamam_Level2_Task4.ipynb](Inzamam_Level2_Task4/Inzamam_Level2_Task4.ipynb) | [Live Dashboard](https://inzamam18.github.io/OIBSIP/Inzamam_Level2_Task4/) |
-| **Level 2 · Task 5** | **Autocomplete & Autocorrect (NLP)** | Python, NLTK, pyspellchecker, textdistance, matplotlib, seaborn, Chart.js | [Inzamam_Level2_Task5.ipynb](Inzamam_Level2_Task5/Inzamam_Level2_Task5.ipynb) | [Live Playground](https://inzamam18.github.io/OIBSIP/Inzamam_Level2_Task5/) |
+| **Level 1 · Task 1** | **EDA on Retail Sales Data** | Python, pandas, matplotlib, seaborn, Jupyter, Chart.js | [DataAnalytics-Level1_Task1-Retail_Sales_EDA.ipynb](DataAnalytics-Level1_Task1-Retail_Sales_EDA/DataAnalytics-Level1_Task1-Retail_Sales_EDA.ipynb) | [Live Dashboard](https://inzamam18.github.io/OIBSIP/DataAnalytics-Level1_Task1-Retail_Sales_EDA/) |
+| **Level 1 · Task 3** | **Cleaning Data (Global Layoffs)** | Python, pandas, numpy, matplotlib, seaborn, Jupyter, Chart.js | [DataAnalytics-Level1_Task3-Data_Cleaning.ipynb](DataAnalytics-Level1_Task3-Data_Cleaning/DataAnalytics-Level1_Task3-Data_Cleaning.ipynb) | [Live Dashboard](https://inzamam18.github.io/OIBSIP/DataAnalytics-Level1_Task3-Data_Cleaning/) |
+| **Level 2 · Task 1** | **Predicting House Prices (Linear Regression)** | Python, pandas, scikit-learn, matplotlib, seaborn, Jupyter, Chart.js | [DataAnalytics-Level2_Task1-House_Price_Prediction.ipynb](DataAnalytics-Level2_Task1-House_Price_Prediction/DataAnalytics-Level2_Task1-House_Price_Prediction.ipynb) | [Live Predictor](https://inzamam18.github.io/OIBSIP/DataAnalytics-Level2_Task1-House_Price_Prediction/) |
+| **Level 2 · Task 3** | **Credit Card Fraud Detection** | Python, pandas, scikit-learn, imbalanced-learn (SMOTE), matplotlib, seaborn, Chart.js | [DataAnalytics-Level2_Task3-Credit_Card_Fraud_Detection.ipynb](DataAnalytics-Level2_Task3-Credit_Card_Fraud_Detection/DataAnalytics-Level2_Task3-Credit_Card_Fraud_Detection.ipynb) | [Live Simulator](https://inzamam18.github.io/OIBSIP/DataAnalytics-Level2_Task3-Credit_Card_Fraud_Detection/) |
+| **Level 2 · Task 4** | **Android App Market (Google Play Store)** | Python, pandas, numpy, matplotlib, seaborn, VADER, Plotly, Chart.js | [DataAnalytics-Level2_Task4-Android_App_Market_Analysis.ipynb](DataAnalytics-Level2_Task4-Android_App_Market_Analysis/DataAnalytics-Level2_Task4-Android_App_Market_Analysis.ipynb) | [Live Dashboard](https://inzamam18.github.io/OIBSIP/DataAnalytics-Level2_Task4-Android_App_Market_Analysis/) |
+| **Level 2 · Task 5** | **Autocomplete & Autocorrect (NLP)** | Python, NLTK, pyspellchecker, textdistance, matplotlib, seaborn, Chart.js | [DataAnalytics-Level2_Task5-Autocomplete_Autocorrect_NLP.ipynb](DataAnalytics-Level2_Task5-Autocomplete_Autocorrect_NLP/DataAnalytics-Level2_Task5-Autocomplete_Autocorrect_NLP.ipynb) | [Live Playground](https://inzamam18.github.io/OIBSIP/DataAnalytics-Level2_Task5-Autocomplete_Autocorrect_NLP/) |
 
 ---
 
@@ -89,9 +89,9 @@ OIBSIP/
 
 ```bash
 git clone https://github.com/Inzamam18/OIBSIP.git
-cd OIBSIP/Inzamam_Level1_Task3
+cd OIBSIP/DataAnalytics-Level1_Task3-Data_Cleaning
 pip install -r requirements.txt
-jupyter notebook Inzamam_Level1_Task3.ipynb
+jupyter notebook DataAnalytics-Level1_Task3-Data_Cleaning.ipynb
 ```
 
-To preview any interactive dashboard locally without a server, open `index.html`, `Inzamam_Level1_Task1/index.html`, or `Inzamam_Level1_Task3/index.html` directly in any browser.
+To preview any interactive dashboard locally without a server, open `index.html`, `DataAnalytics-Level1_Task1-Retail_Sales_EDA/index.html`, or `DataAnalytics-Level1_Task3-Data_Cleaning/index.html` directly in any browser.

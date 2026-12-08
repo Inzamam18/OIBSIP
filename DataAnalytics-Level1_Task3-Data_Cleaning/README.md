@@ -1,7 +1,7 @@
 # Level 1 · Task 3: Cleaning Data — Global Tech Layoffs Dataset
 
-> **Live Interactive Dashboard:** https://inzamam18.github.io/OIBSIP/Inzamam_Level1_Task3/  
-> **Jupyter Notebook:** [Inzamam_Level1_Task3.ipynb](Inzamam_Level1_Task3.ipynb) | **Interactive Render:** [nbviewer](https://nbviewer.org/github/Inzamam18/OIBSIP/blob/main/Inzamam_Level1_Task3/Inzamam_Level1_Task3.ipynb)  
+> **Live Interactive Dashboard:** https://inzamam18.github.io/OIBSIP/DataAnalytics-Level1_Task3-Data_Cleaning/  
+> **Jupyter Notebook:** [DataAnalytics-Level1_Task3-Data_Cleaning.ipynb](DataAnalytics-Level1_Task3-Data_Cleaning.ipynb) | **Interactive Render:** [nbviewer](https://nbviewer.org/github/Inzamam18/OIBSIP/blob/main/DataAnalytics-Level1_Task3-Data_Cleaning/DataAnalytics-Level1_Task3-Data_Cleaning.ipynb)  
 > **Cleaned Dataset CSV:** [data/layoffs_cleaned.csv](data/layoffs_cleaned.csv)
 
 ---

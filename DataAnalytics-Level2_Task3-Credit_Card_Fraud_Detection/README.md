@@ -1,7 +1,7 @@
 # Level 2 · Task 3: Credit Card Fraud Detection
 
-> **Live Interactive Threshold Simulator & Dashboard:** https://inzamam18.github.io/OIBSIP/Inzamam_Level2_Task3/  
-> **Jupyter Notebook:** [Inzamam_Level2_Task3.ipynb](Inzamam_Level2_Task3.ipynb) | **Interactive Render:** [nbviewer](https://nbviewer.org/github/Inzamam18/OIBSIP/blob/main/Inzamam_Level2_Task3/Inzamam_Level2_Task3.ipynb)
+> **Live Interactive Threshold Simulator & Dashboard:** https://inzamam18.github.io/OIBSIP/DataAnalytics-Level2_Task3-Credit_Card_Fraud_Detection/  
+> **Jupyter Notebook:** [DataAnalytics-Level2_Task3-Credit_Card_Fraud_Detection.ipynb](DataAnalytics-Level2_Task3-Credit_Card_Fraud_Detection.ipynb) | **Interactive Render:** [nbviewer](https://nbviewer.org/github/Inzamam18/OIBSIP/blob/main/DataAnalytics-Level2_Task3-Credit_Card_Fraud_Detection/DataAnalytics-Level2_Task3-Credit_Card_Fraud_Detection.ipynb)
 
 ---
 

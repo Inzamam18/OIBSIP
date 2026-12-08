@@ -1,7 +1,7 @@
 # Level 2 · Task 1: Predicting House Prices with Linear Regression
 
-> **Live Interactive House Price Simulator:** https://inzamam18.github.io/OIBSIP/Inzamam_Level2_Task1/  
-> **Jupyter Notebook:** [Inzamam_Level2_Task1.ipynb](Inzamam_Level2_Task1.ipynb) | **Interactive Render:** [nbviewer](https://nbviewer.org/github/Inzamam18/OIBSIP/blob/main/Inzamam_Level2_Task1/Inzamam_Level2_Task1.ipynb)
+> **Live Interactive House Price Simulator:** https://inzamam18.github.io/OIBSIP/DataAnalytics-Level2_Task1-House_Price_Prediction/  
+> **Jupyter Notebook:** [DataAnalytics-Level2_Task1-House_Price_Prediction.ipynb](DataAnalytics-Level2_Task1-House_Price_Prediction.ipynb) | **Interactive Render:** [nbviewer](https://nbviewer.org/github/Inzamam18/OIBSIP/blob/main/DataAnalytics-Level2_Task1-House_Price_Prediction/DataAnalytics-Level2_Task1-House_Price_Prediction.ipynb)
 
 ---
 

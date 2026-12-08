@@ -118,8 +118,9 @@
         <p class="subtitle">Addressing 578:1 class imbalance (284,807 transactions, 0.173% fraud) with SMOTE, Logistic Regression & Random Forest · By Inzamam</p>
       </div>
       <div class="nav-actions">
+        <button class="btn" onclick="document.getElementById('titleCardOverlay').style.display='flex'" type="button">Video Title Card</button>
         <a class="btn" href="../index.html">← All Tasks</a>
-        <a class="btn" href="https://github.com/Inzamam18/OIBSIP/blob/main/Inzamam_Level2_Task3/Inzamam_Level2_Task3.ipynb" target="_blank" rel="noopener">View Notebook (.ipynb)</a>
+        <a class="btn" href="https://github.com/Inzamam18/OIBSIP/blob/main/DataAnalytics-Level2_Task3-Credit_Card_Fraud_Detection/DataAnalytics-Level2_Task3-Credit_Card_Fraud_Detection.ipynb" target="_blank" rel="noopener">View Notebook (.ipynb)</a>
         <a class="btn btn-primary" href="https://github.com/Inzamam18/OIBSIP" target="_blank" rel="noopener">GitHub Repo</a>
       </div>
     </header>
@@ -240,7 +241,7 @@
     </section>
 
     <h2 class="section-title">Python Notebook Visualisations</h2>
-    <p class="section-desc">Click any chart from <a href="https://github.com/Inzamam18/OIBSIP/blob/main/Inzamam_Level2_Task3/Inzamam_Level2_Task3.ipynb" target="_blank" rel="noopener">Inzamam_Level2_Task3.ipynb</a> to enlarge.</p>
+    <p class="section-desc">Click any chart from <a href="https://github.com/Inzamam18/OIBSIP/blob/main/DataAnalytics-Level2_Task3-Credit_Card_Fraud_Detection/DataAnalytics-Level2_Task3-Credit_Card_Fraud_Detection.ipynb" target="_blank" rel="noopener">DataAnalytics-Level2_Task3-Credit_Card_Fraud_Detection.ipynb</a> to enlarge.</p>
     <section class="gallery-grid">
       <div class="gallery-card">
         <img src="assets/01_class_imbalance.png" alt="Class Imbalance" onclick="openLightbox(this.src)" />
@@ -373,5 +374,15 @@
 
     updateKPIs();
   </script>
+
+  <div id="titleCardOverlay" onclick="this.style.display='none'" style="display:none; position:fixed; inset:0; z-index:9999; background:radial-gradient(circle at center, #1e293b 0%, #020617 100%); align-items:center; justify-content:center; text-align:center; padding:40px; cursor:pointer;">
+    <div style="max-width:900px; border:2px solid #38bdf8; border-radius:20px; padding:48px 40px; background:rgba(15,23,42,0.92); box-shadow:0 25px 60px rgba(0,0,0,0.6);">
+      <div style="font-size:14px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:#38bdf8; margin-bottom:14px;">Oasis Infobyte (OIBSIP) · Data Analytics Internship</div>
+      <div style="font-size:2.4rem; font-weight:800; color:#f8fafc; margin-bottom:14px; line-height:1.2;">Inzamamul Haque Hamid Ali Khan</div>
+      <div style="font-size:1.35rem; font-weight:600; color:#34d399; margin-bottom:18px;">Track: Data Analytics</div>
+      <div style="font-size:1.55rem; font-weight:700; color:#e2e8f0; margin-bottom:24px;">Level 2 · Task 3: Credit Card Fraud Detection</div>
+      <div style="font-size:0.9rem; color:#94a3b8;">Click anywhere to enter Interactive Dashboard</div>
+    </div>
+  </div>
 </body>
 </html>

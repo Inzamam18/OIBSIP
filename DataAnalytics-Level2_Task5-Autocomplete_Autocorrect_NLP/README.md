@@ -1,7 +1,7 @@
 # Level 2 · Task 5: Autocomplete and Autocorrect Data Analytics (NLP)
 
-> **Live Interactive NLP Playground:** https://inzamam18.github.io/OIBSIP/Inzamam_Level2_Task5/  
-> **Jupyter Notebook:** [Inzamam_Level2_Task5.ipynb](Inzamam_Level2_Task5.ipynb) | **Interactive Render:** [nbviewer](https://nbviewer.org/github/Inzamam18/OIBSIP/blob/main/Inzamam_Level2_Task5/Inzamam_Level2_Task5.ipynb)
+> **Live Interactive NLP Playground:** https://inzamam18.github.io/OIBSIP/DataAnalytics-Level2_Task5-Autocomplete_Autocorrect_NLP/  
+> **Jupyter Notebook:** [DataAnalytics-Level2_Task5-Autocomplete_Autocorrect_NLP.ipynb](DataAnalytics-Level2_Task5-Autocomplete_Autocorrect_NLP.ipynb) | **Interactive Render:** [nbviewer](https://nbviewer.org/github/Inzamam18/OIBSIP/blob/main/DataAnalytics-Level2_Task5-Autocomplete_Autocorrect_NLP/DataAnalytics-Level2_Task5-Autocomplete_Autocorrect_NLP.ipynb)
 
 ---
 

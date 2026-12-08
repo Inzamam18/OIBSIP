@@ -108,8 +108,9 @@
         <p class="subtitle">Ecosystem EDA, Pricing & Revenue Estimates, and VADER Sentiment Analysis across 9,659 Apps & 29,692 User Reviews · By Inzamam</p>
       </div>
       <div class="nav-actions">
+        <button class="btn" onclick="document.getElementById('titleCardOverlay').style.display='flex'" type="button">Video Title Card</button>
         <a class="btn" href="../index.html">← All Tasks</a>
-        <a class="btn" href="https://github.com/Inzamam18/OIBSIP/blob/main/Inzamam_Level2_Task4/Inzamam_Level2_Task4.ipynb" target="_blank" rel="noopener">View Notebook (.ipynb)</a>
+        <a class="btn" href="https://github.com/Inzamam18/OIBSIP/blob/main/DataAnalytics-Level2_Task4-Android_App_Market_Analysis/DataAnalytics-Level2_Task4-Android_App_Market_Analysis.ipynb" target="_blank" rel="noopener">View Notebook (.ipynb)</a>
         <a class="btn btn-primary" href="https://github.com/Inzamam18/OIBSIP" target="_blank" rel="noopener">GitHub Repo</a>
       </div>
     </header>
@@ -204,7 +205,7 @@
     </section>
 
     <h2 class="section-title">Python Notebook Visualisations (`matplotlib` & `seaborn`)</h2>
-    <p class="section-desc">Click any chart from <a href="https://github.com/Inzamam18/OIBSIP/blob/main/Inzamam_Level2_Task4/Inzamam_Level2_Task4.ipynb" target="_blank" rel="noopener">Inzamam_Level2_Task4.ipynb</a> to enlarge.</p>
+    <p class="section-desc">Click any chart from <a href="https://github.com/Inzamam18/OIBSIP/blob/main/DataAnalytics-Level2_Task4-Android_App_Market_Analysis/DataAnalytics-Level2_Task4-Android_App_Market_Analysis.ipynb" target="_blank" rel="noopener">DataAnalytics-Level2_Task4-Android_App_Market_Analysis.ipynb</a> to enlarge.</p>
     <section class="gallery-grid">
       <div class="gallery-card">
         <img src="assets/01_category_saturation.png" alt="Category Saturation" onclick="openLightbox(this.src)" />
@@ -374,5 +375,15 @@
 
     render();
   </script>
+
+  <div id="titleCardOverlay" onclick="this.style.display='none'" style="display:none; position:fixed; inset:0; z-index:9999; background:radial-gradient(circle at center, #1e293b 0%, #020617 100%); align-items:center; justify-content:center; text-align:center; padding:40px; cursor:pointer;">
+    <div style="max-width:900px; border:2px solid #38bdf8; border-radius:20px; padding:48px 40px; background:rgba(15,23,42,0.92); box-shadow:0 25px 60px rgba(0,0,0,0.6);">
+      <div style="font-size:14px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:#38bdf8; margin-bottom:14px;">Oasis Infobyte (OIBSIP) · Data Analytics Internship</div>
+      <div style="font-size:2.4rem; font-weight:800; color:#f8fafc; margin-bottom:14px; line-height:1.2;">Inzamamul Haque Hamid Ali Khan</div>
+      <div style="font-size:1.35rem; font-weight:600; color:#34d399; margin-bottom:18px;">Track: Data Analytics</div>
+      <div style="font-size:1.55rem; font-weight:700; color:#e2e8f0; margin-bottom:24px;">Level 2 · Task 4: Unveiling the Android App Market (Google Play Store)</div>
+      <div style="font-size:0.9rem; color:#94a3b8;">Click anywhere to enter Interactive Dashboard</div>
+    </div>
+  </div>
 </body>
 </html>

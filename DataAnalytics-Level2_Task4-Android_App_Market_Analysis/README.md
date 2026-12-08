@@ -1,7 +1,7 @@
 # Level 2 · Task 4: Unveiling the Android App Market (Google Play Store Analysis)
 
-> **Live Interactive Dashboard (with Plotly Opportunity Map):** https://inzamam18.github.io/OIBSIP/Inzamam_Level2_Task4/  
-> **Jupyter Notebook:** [Inzamam_Level2_Task4.ipynb](Inzamam_Level2_Task4.ipynb) | **Interactive Render:** [nbviewer](https://nbviewer.org/github/Inzamam18/OIBSIP/blob/main/Inzamam_Level2_Task4/Inzamam_Level2_Task4.ipynb)
+> **Live Interactive Dashboard (with Plotly Opportunity Map):** https://inzamam18.github.io/OIBSIP/DataAnalytics-Level2_Task4-Android_App_Market_Analysis/  
+> **Jupyter Notebook:** [DataAnalytics-Level2_Task4-Android_App_Market_Analysis.ipynb](DataAnalytics-Level2_Task4-Android_App_Market_Analysis.ipynb) | **Interactive Render:** [nbviewer](https://nbviewer.org/github/Inzamam18/OIBSIP/blob/main/DataAnalytics-Level2_Task4-Android_App_Market_Analysis/DataAnalytics-Level2_Task4-Android_App_Market_Analysis.ipynb)
 
 ---
 

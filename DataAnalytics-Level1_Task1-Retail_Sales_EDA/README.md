@@ -1,7 +1,7 @@
 # Level 1 · Task 1: Exploratory Data Analysis (EDA) on Retail Sales Data
 
-> **Live Interactive Dashboard:** https://inzamam18.github.io/OIBSIP/Inzamam_Level1_Task1/  
-> **Jupyter Notebook:** [Inzamam_Level1_Task1.ipynb](Inzamam_Level1_Task1.ipynb) | **Interactive Render:** [nbviewer](https://nbviewer.org/github/Inzamam18/OIBSIP/blob/main/Inzamam_Level1_Task1/Inzamam_Level1_Task1.ipynb)
+> **Live Interactive Dashboard:** https://inzamam18.github.io/OIBSIP/DataAnalytics-Level1_Task1-Retail_Sales_EDA/  
+> **Jupyter Notebook:** [DataAnalytics-Level1_Task1-Retail_Sales_EDA.ipynb](DataAnalytics-Level1_Task1-Retail_Sales_EDA.ipynb) | **Interactive Render:** [nbviewer](https://nbviewer.org/github/Inzamam18/OIBSIP/blob/main/DataAnalytics-Level1_Task1-Retail_Sales_EDA/DataAnalytics-Level1_Task1-Retail_Sales_EDA.ipynb)
 
 ---
 
