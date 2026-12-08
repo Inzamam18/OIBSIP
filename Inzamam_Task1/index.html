@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inzamam Task 1 · Retail Sales EDA Dashboard | OIBSIP</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="dashboard_data.js"></script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #263248;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --green: #34d399;
+      --pink: #f472b6;
+      --amber: #fbbf24;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 45%);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1320px; margin: 0 auto; padding: 24px 20px 64px; }
+
+    /* Header */
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 22px;
+    }
+    .badge {
+      display: inline-block; font-size: 12px; font-weight: 600; letter-spacing: 0.04em;
+      padding: 4px 10px; border-radius: 999px; background: rgba(56,189,248,0.14);
+      color: var(--accent); border: 1px solid rgba(56,189,248,0.3); margin-bottom: 8px;
+    }
+    h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 0.94rem; margin-top: 4px; }
+    .nav-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px;
+      border-radius: 8px; font-size: 0.875rem; font-weight: 600; cursor: pointer;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .btn:hover { border-color: var(--accent); text-decoration: none; transform: translateY(-1px); }
+    .btn-primary { background: linear-gradient(135deg, #0284c7, #4f46e5); border-color: transparent; }
+
+    /* Filters */
+    .filter-bar {
+      display: flex; flex-wrap: wrap; align-items: end; gap: 14px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; margin-bottom: 22px;
+    }
+    .filter-group { display: flex; flex-direction: column; gap: 5px; min-width: 170px; flex: 1; }
+    .filter-group label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .filter-group select {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 10px; font-size: 0.9rem; outline: none;
+    }
+    .filter-group select:focus { border-color: var(--accent); }
+    .toggle-group { display: flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .toggle-btn {
+      flex: 1; padding: 8px 14px; background: transparent; border: none; color: var(--muted);
+      font-size: 0.88rem; font-weight: 600; cursor: pointer;
+    }
+    .toggle-btn.active { background: var(--accent); color: #0b1120; }
+
+    /* KPIs */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px;
+      position: relative; overflow: hidden;
+    }
+    .kpi-card::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    }
+    .kpi-label { font-size: 0.82rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 1.8rem; font-weight: 700; margin: 6px 0 4px; }
+    .kpi-note { font-size: 0.82rem; color: var(--green); }
+
+    /* Charts Grid */
+    .charts-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 18px; margin-bottom: 34px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px;
+    }
+    .span-12 { grid-column: span 12; }
+    .span-7 { grid-column: span 7; }
+    .span-6 { grid-column: span 6; }
+    .span-5 { grid-column: span 5; }
+    .span-4 { grid-column: span 4; }
+    .card-header { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 12px; }
+    .card-title { font-size: 1.02rem; font-weight: 700; }
+    .card-sub { font-size: 0.8rem; color: var(--muted); }
+    .chart-wrap { position: relative; height: 300px; }
+    .chart-wrap.tall { height: 340px; }
+
+    /* Section Headings */
+    .section-title { font-size: 1.3rem; font-weight: 700; margin: 34px 0 8px; }
+    .section-desc { color: var(--muted); font-size: 0.92rem; margin-bottom: 18px; }
+
+    /* Static Python Gallery */
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 18px; margin-bottom: 34px; }
+    .gallery-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .gallery-card img {
+      width: 100%; border-radius: 8px; background: #fff; cursor: zoom-in;
+      border: 1px solid var(--border);
+    }
+    .gallery-caption { font-size: 0.86rem; color: var(--muted); }
+    .gallery-caption strong { color: var(--text); }
+
+    /* Recommendations */
+    .rec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .rec-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px;
+      border-left: 4px solid var(--accent);
+    }
+    .rec-num { font-size: 0.78rem; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.05em; }
+    .rec-card h3 { font-size: 1.02rem; margin: 6px 0 8px; }
+    .rec-card p { font-size: 0.88rem; color: var(--muted); }
+
+    /* Lightbox */
+    .lightbox {
+      display: none; position: fixed; inset: 0; background: rgba(2,6,23,0.92);
+      z-index: 999; align-items: center; justify-content: center; padding: 24px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 95vw; max-height: 90vh; border-radius: 10px; background: #fff; }
+
+    @media (max-width: 960px) {
+      .span-7, .span-6, .span-5, .span-4 { grid-column: span 12; }
+      .gallery-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div>
+        <span class="badge">OIBSIP · Data Analytics · Task 1</span>
+        <h1>Exploratory Data Analysis on Retail Sales Data</h1>
+        <p class="subtitle">Interactive analysis of 99,457 transactions across 10 Istanbul shopping malls (Jan 2021 – Mar 2023) · By Inzamam</p>
+      </div>
+      <div class="nav-actions">
+        <a class="btn" href="../index.html">← All Tasks</a>
+        <a class="btn" href="https://github.com/Inzamam18/OIBSIP/blob/main/Inzamam_Task1/Inzamam_Task1.ipynb" target="_blank" rel="noopener">View Notebook (.ipynb)</a>
+        <a class="btn btn-primary" href="https://github.com/Inzamam18/OIBSIP" target="_blank" rel="noopener">GitHub Repo</a>
+      </div>
+    </header>
+
+    <!-- Interactive Filters -->
+    <section class="filter-bar" aria-label="Dashboard Filters">
+      <div class="filter-group">
+        <label for="yearFilter">Year</label>
+        <select id="yearFilter"><option value="ALL">All Years (2021–2023)</option></select>
+      </div>
+      <div class="filter-group">
+        <label for="genderFilter">Gender</label>
+        <select id="genderFilter"><option value="ALL">All Genders</option></select>
+      </div>
+      <div class="filter-group">
+        <label for="mallFilter">Shopping Mall</label>
+        <select id="mallFilter"><option value="ALL">All 10 Malls</option></select>
+      </div>
+      <div class="filter-group" style="max-width: 220px;">
+        <label>Time Granularity</label>
+        <div class="toggle-group">
+          <button class="toggle-btn active" id="btnMonthly" type="button">Monthly</button>
+          <button class="toggle-btn" id="btnQuarterly" type="button">Quarterly</button>
+        </div>
+      </div>
+      <button class="btn" id="resetBtn" type="button">Reset Filters</button>
+    </section>
+
+    <!-- KPI Cards -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Revenue</div>
+        <div class="kpi-value" id="kpiRev">—</div>
+        <div class="kpi-note" id="kpiRevSub">Filtered selection</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Transactions</div>
+        <div class="kpi-value" id="kpiTx">—</div>
+        <div class="kpi-note" id="kpiTxSub">Unique invoices</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Units Sold</div>
+        <div class="kpi-value" id="kpiUnits">—</div>
+        <div class="kpi-note" id="kpiUnitsSub">Items purchased</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Average Order Value</div>
+        <div class="kpi-value" id="kpiAov">—</div>
+        <div class="kpi-note" id="kpiAovSub">Revenue per invoice</div>
+      </div>
+    </section>
+
+    <!-- Interactive Charts -->
+    <section class="charts-grid">
+      <div class="card span-12">
+        <div class="card-header">
+          <div class="card-title" id="tsTitle">Monthly Revenue Trend</div>
+          <div class="card-sub">Note: Dataset ends Mar 8, 2023 (2023-03 / 2023Q1 is partial)</div>
+        </div>
+        <div class="chart-wrap"><canvas id="tsChart"></canvas></div>
+      </div>
+
+      <div class="card span-6">
+        <div class="card-header">
+          <div class="card-title">Revenue by Product Category</div>
+          <div class="card-sub">Top 3 categories drive ~94.8% of total revenue</div>
+        </div>
+        <div class="chart-wrap"><canvas id="catChart"></canvas></div>
+      </div>
+
+      <div class="card span-6">
+        <div class="card-header">
+          <div class="card-title">Top 10 Product Lines (Category × Mall)</div>
+          <div class="card-sub">Ranked by total units sold</div>
+        </div>
+        <div class="chart-wrap tall"><canvas id="top10Chart"></canvas></div>
+      </div>
+
+      <div class="card span-4">
+        <div class="card-header">
+          <div class="card-title">Revenue by Age Group</div>
+          <div class="card-sub">56–69 largest bracket; 36–45 highest AOV</div>
+        </div>
+        <div class="chart-wrap"><canvas id="ageChart"></canvas></div>
+      </div>
+
+      <div class="card span-4">
+        <div class="card-header">
+          <div class="card-title">Gender Revenue Breakdown</div>
+          <div class="card-sub">Female ~59.8% across all categories</div>
+        </div>
+        <div class="chart-wrap"><canvas id="genderChart"></canvas></div>
+      </div>
+
+      <div class="card span-4">
+        <div class="card-header">
+          <div class="card-title">Payment Method Share</div>
+          <div class="card-sub">Cash leads at ~44.7% of volume</div>
+        </div>
+        <div class="chart-wrap"><canvas id="payChart"></canvas></div>
+      </div>
+    </section>
+
+    <!-- Python Notebook Visuals Gallery -->
+    <h2 class="section-title">Python Notebook Visualisations (`matplotlib` & `seaborn`)</h2>
+    <p class="section-desc">Click any chart generated by <a href="https://github.com/Inzamam18/OIBSIP/blob/main/Inzamam_Task1/Inzamam_Task1.ipynb" target="_blank" rel="noopener">Inzamam_Task1.ipynb</a> to inspect it full-screen.</p>
+
+    <section class="gallery-grid">
+      <div class="gallery-card">
+        <img src="assets/04_correlation_heatmap.png" alt="Correlation Heatmap" onclick="openLightbox(this.src)" />
+        <div class="gallery-caption"><strong>Correlation Matrix:</strong> <code>unit_price</code> correlates strongly with revenue (<code>r = 0.850</code>) vs. <code>quantity</code> (<code>r = 0.345</code>); <code>age</code> is uncorrelated (<code>r = 0.002</code>).</div>
+      </div>
+      <div class="gallery-card">
+        <img src="assets/05_volume_paradox_and_malls.png" alt="Volume vs Revenue Paradox and Mall AOV" onclick="openLightbox(this.src)" />
+        <div class="gallery-caption"><strong>Volume vs. Revenue Paradox & Mall AOV:</strong> Food & Cosmetics drive 30% of units but 3% of revenue; Emaar Square Mall leads AOV ($705) despite lowest traffic.</div>
+      </div>
+      <div class="gallery-card">
+        <img src="assets/02_customer_demographics.png" alt="Customer Demographics" onclick="openLightbox(this.src)" />
+        <div class="gallery-caption"><strong>Customer Demographics:</strong> Uniform age distribution (18–69, mean 43.4 yrs) and consistent 59.8% Female share.</div>
+      </div>
+      <div class="gallery-card">
+        <img src="assets/06_gender_and_payment_mix.png" alt="Gender Share Across Categories and Payment Method" onclick="openLightbox(this.src)" />
+        <div class="gallery-caption"><strong>Gender Consistency & Payment Mix:</strong> Female buyers represent 58.3%–60.4% of every category including Technology; Cash leads at 44.7%.</div>
+      </div>
+    </section>
+
+    <!-- Business Recommendations -->
+    <h2 class="section-title">Actionable Business Recommendations</h2>
+    <p class="section-desc">Strategic takeaways derived directly from the statistical and visual findings.</p>
+
+    <section class="rec-grid">
+      <div class="rec-card">
+        <div class="rec-num">Recommendation 01</div>
+        <h3>Cross-Category Receipt Bundling</h3>
+        <p>Convert high-traffic <strong>Cosmetics & Food/Beverage</strong> buyers (30.0% of units sold, 3.04% of revenue) into high-margin <strong>Clothing, Shoes & Technology</strong> buyers via receipt-triggered upgrade vouchers.</p>
+      </div>
+      <div class="rec-card">
+        <div class="rec-num">Recommendation 02</div>
+        <h3>Flagship Stock & Emaar Square Traffic</h3>
+        <p>Prioritize high-ticket inventory at the Top 3 malls (<strong>55.2% of revenue</strong>) during Q3/October peaks, and run targeted local acquisition at <strong>Emaar Square Mall</strong> to scale its leading <strong>$704.72 AOV</strong>.</p>
+      </div>
+      <div class="rec-card">
+        <div class="rec-num">Recommendation 03</div>
+        <h3>Offset the Recurring February Dip</h3>
+        <p>Launch a dedicated mid-winter Clothing/Shoes refresh and Valentine's gifting campaign in <strong>February</strong> to counter the recurring ~12% monthly trough ($2.32M–$2.36M vs. $2.61M avg).</p>
+      </div>
+      <div class="rec-card">
+        <div class="rec-num">Recommendation 04</div>
+        <h3>Convert 44.7% Cash Buyers to Loyalty</h3>
+        <p>Offer instant 2–3% card-linked loyalty perks at checkout to shift the <strong>$30.71M Cash</strong> segment toward trackable repeat-customer profiles, tailored toward the <strong>59.8% Female</strong> base.</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
+    <img id="lightboxImg" src="" alt="Expanded chart" />
+  </div>
+
+  <script>
+    const D = window.RETAIL_EDA_DATA;
+    const yearSel = document.getElementById('yearFilter');
+    const genderSel = document.getElementById('genderFilter');
+    const mallSel = document.getElementById('mallFilter');
+    let timeMode = 'monthly';
+    const charts = {};
+
+    D.meta.years.forEach(y => yearSel.add(new Option(y, y)));
+    D.meta.genders.forEach(g => genderSel.add(new Option(g, g)));
+    D.meta.malls.forEach(m => mallSel.add(new Option(m, m)));
+
+    const fmtMoney = (v) => v >= 1e6 ? '$' + (v / 1e6).toFixed(2) + 'M' : '$' + v.toLocaleString(undefined, {maximumFractionDigits: 0});
+    const fmtNum = (v) => v.toLocaleString();
+
+    Chart.defaults.color = '#cbd5e1';
+    Chart.defaults.borderColor = 'rgba(148,163,184,0.12)';
+
+    function upsertChart(id, config) {
+      if (charts[id]) charts[id].destroy();
+      charts[id] = new Chart(document.getElementById(id), config);
+    }
+
+    function render() {
+      const yVal = yearSel.value;
+      const gVal = genderSel.value;
+      const mVal = mallSel.value;
+
+      const matchYGM = (y, g, m) =>
+        (yVal === 'ALL' || y === yVal) &&
+        (gVal === 'ALL' || g === gVal) &&
+        (mVal === 'ALL' || m === mVal);
+
+      // 1. Time Series + KPIs
+      let totalTx = 0, totalUnits = 0, totalRev = 0;
+      const tsMap = {};
+      for (const [y, ym, yq, g, m, tx, units, rev] of D.monthly) {
+        if (!matchYGM(y, g, m)) continue;
+        totalTx += tx; totalUnits += units; totalRev += rev;
+        const key = timeMode === 'monthly' ? ym : yq;
+        tsMap[key] = (tsMap[key] || 0) + rev;
+      }
+      const tsKeys = Object.keys(tsMap).sort();
+
+      document.getElementById('kpiRev').textContent = fmtMoney(totalRev);
+      document.getElementById('kpiRevSub').textContent = '$' + totalRev.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+      document.getElementById('kpiTx').textContent = fmtNum(totalTx);
+      document.getElementById('kpiUnits').textContent = fmtNum(totalUnits);
+      document.getElementById('kpiAov').textContent = totalTx ? '$' + (totalRev / totalTx).toFixed(2) : '$0.00';
+
+      document.getElementById('tsTitle').textContent = timeMode === 'monthly' ? 'Monthly Revenue Trend' : 'Quarterly Revenue Trend';
+      upsertChart('tsChart', {
+        type: 'line',
+        data: {
+          labels: tsKeys,
+          datasets: [{
+            label: 'Revenue ($)',
+            data: tsKeys.map(k => tsMap[k]),
+            borderColor: '#38bdf8',
+            backgroundColor: 'rgba(56,189,248,0.16)',
+            fill: true,
+            tension: 0.25,
+            pointRadius: 3.5
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { ticks: { callback: v => fmtMoney(v) } }
+          }
+        }
+      });
+
+      // 2. Category Revenue & Top 10 Product Lines (Category x Mall)
+      const catMap = {};
+      const prodLineMap = {};
+      for (const [y, g, m, cat, tx, units, rev] of D.cats) {
+        if (!matchYGM(y, g, m)) continue;
+        catMap[cat] = (catMap[cat] || 0) + rev;
+        const pl = `${cat} — ${m}`;
+        if (!prodLineMap[pl]) prodLineMap[pl] = { units: 0, rev: 0 };
+        prodLineMap[pl].units += units;
+        prodLineMap[pl].rev += rev;
+      }
+      const catEntries = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
+      upsertChart('catChart', {
+        type: 'bar',
+        data: {
+          labels: catEntries.map(e => e[0]),
+          datasets: [{
+            label: 'Revenue ($)',
+            data: catEntries.map(e => e[1]),
+            backgroundColor: ['#38bdf8','#818cf8','#34d399','#a78bfa','#fbbf24','#f472b6','#60a5fa','#94a3b8'],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { ticks: { callback: v => fmtMoney(v) } } }
+        }
+      });
+
+      const top10 = Object.entries(prodLineMap).sort((a, b) => b[1].units - a[1].units).slice(0, 10);
+      upsertChart('top10Chart', {
+        type: 'bar',
+        data: {
+          labels: top10.map(e => e[0]),
+          datasets: [{
+            label: 'Units Sold',
+            data: top10.map(e => e[1].units),
+            backgroundColor: '#34d399',
+            borderRadius: 5
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                afterLabel: (ctx) => 'Revenue: ' + fmtMoney(top10[ctx.dataIndex][1].rev)
+              }
+            }
+          }
+        }
+      });
+
+      // 3. Age Groups
+      const ageMap = {};
+      for (const [y, g, m, ag, tx, rev] of D.ages) {
+        if (!matchYGM(y, g, m)) continue;
+        ageMap[ag] = (ageMap[ag] || 0) + rev;
+      }
+      upsertChart('ageChart', {
+        type: 'bar',
+        data: {
+          labels: D.meta.age_groups,
+          datasets: [{
+            label: 'Revenue ($)',
+            data: D.meta.age_groups.map(ag => ageMap[ag] || 0),
+            backgroundColor: '#818cf8',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { ticks: { callback: v => fmtMoney(v) } } }
+        }
+      });
+
+      // 4. Gender
+      const genderMap = {};
+      for (const [y, g, m, ag, tx, rev] of D.ages) {
+        if (!matchYGM(y, g, m)) continue;
+        genderMap[g] = (genderMap[g] || 0) + rev;
+      }
+      const gLabels = Object.keys(genderMap);
+      upsertChart('genderChart', {
+        type: 'doughnut',
+        data: {
+          labels: gLabels,
+          datasets: [{
+            data: gLabels.map(g => genderMap[g]),
+            backgroundColor: gLabels.map(g => g === 'Female' ? '#f472b6' : '#38bdf8'),
+            borderWidth: 2, borderColor: '#111827'
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom' } }
+        }
+      });
+
+      // 5. Payment Method
+      const payMap = {};
+      for (const [y, g, m, pm, tx, rev] of D.pays) {
+        if (!matchYGM(y, g, m)) continue;
+        payMap[pm] = (payMap[pm] || 0) + rev;
+      }
+      const payEntries = Object.entries(payMap).sort((a, b) => b[1] - a[1]);
+      upsertChart('payChart', {
+        type: 'bar',
+        data: {
+          labels: payEntries.map(e => e[0]),
+          datasets: [{
+            label: 'Revenue ($)',
+            data: payEntries.map(e => e[1]),
+            backgroundColor: ['#34d399', '#fbbf24', '#60a5fa'],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { ticks: { callback: v => fmtMoney(v) } } }
+        }
+      });
+    }
+
+    function openLightbox(src) {
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightbox').classList.add('open');
+    }
+
+    [yearSel, genderSel, mallSel].forEach(el => el.addEventListener('change', render));
+    document.getElementById('btnMonthly').addEventListener('click', () => {
+      timeMode = 'monthly';
+      document.getElementById('btnMonthly').classList.add('active');
+      document.getElementById('btnQuarterly').classList.remove('active');
+      render();
+    });
+    document.getElementById('btnQuarterly').addEventListener('click', () => {
+      timeMode = 'quarterly';
+      document.getElementById('btnQuarterly').classList.add('active');
+      document.getElementById('btnMonthly').classList.remove('active');
+      render();
+    });
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      yearSel.value = 'ALL'; genderSel.value = 'ALL'; mallSel.value = 'ALL';
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
